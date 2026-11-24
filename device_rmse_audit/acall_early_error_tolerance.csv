@@ -1,0 +1,13 @@
+task,model,absolute_error_tolerance_cycles,minimum_lead_cycles,all_devices,eligible_devices,devices_with_hit,fraction_of_eligible_devices_with_hit
+ACAll,d2pred_expert_exact_v1,100,200,33,33,29,0.8787878787878788
+ACAll,PM2FN,100,200,33,33,26,0.7878787878787878
+ACAll,d2pred_expert_exact_v1,200,200,33,33,32,0.9696969696969697
+ACAll,PM2FN,200,200,33,33,29,0.8787878787878788
+ACAll,d2pred_expert_exact_v1,300,200,33,33,32,0.9696969696969697
+ACAll,PM2FN,300,200,33,33,33,1.0
+ACAll,d2pred_expert_exact_v1,100,400,33,31,24,0.7741935483870968
+ACAll,PM2FN,100,400,33,31,20,0.6451612903225806
+ACAll,d2pred_expert_exact_v1,200,400,33,31,28,0.9032258064516129
+ACAll,PM2FN,200,400,33,31,26,0.8387096774193549
+ACAll,d2pred_expert_exact_v1,300,400,33,31,29,0.9354838709677419
+ACAll,PM2FN,300,400,33,31,29,0.9354838709677419

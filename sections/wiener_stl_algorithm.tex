@@ -1,0 +1,22 @@
+\begin{algorithm}[!htbp]
+\caption{Prefix-level Wiener mean and rolling-prefix STL decomposition}
+\label{alg:prefix_candidates}
+\small
+\begin{algorithmic}[1]
+\Require Finite observed DI prefix \(d_{1:n}\), fixed settings, frozen fusion network \(F_\theta\)
+\Ensure DWC \(w_{1:n}\), EDC \(e_{1:n}\)
+\State Fit the baseline Huber line on \(d_{1:\min(n,k_{\min})}\).
+\State Scan \(j=k_{\min}+1,\ldots,n\) for departures using Eq.~\eqref{eq:stable_departure}.
+\State Set \(N_h=j_0-1\) for the first run of \(q\) consecutive departures starting at \(j_0\), or \(N_h=n\) if no such run occurs.
+\State If \(N_h\geq2\), refit on \(d_{1:N_h}\) and evaluate \(h_{1:n}\) and \(E_h\).
+\State Otherwise use \(h_1=d_1\) and \(E_h=0\). Set \(c\gets N_h/n\) in either case.
+\State Set \(P\gets\min(30,\max(2,\lfloor n/4\rfloor))\).
+\State If \(n\geq 2P+1\), attempt robust STL on \(d_{1:n}\) and take its trend as \(T\).
+\State For shorter prefixes or a handled STL error, set \(T_t\gets\sum_{i=\max(1,t-4)}^td_i/\min(5,t)\) for each \(t\).
+\State Cast the candidates to single precision and apply the configured post-smoothing to \(T\).
+\State Compute the direction factor \(q^{\mathrm{dir}}\) from the candidate slopes on their first \(\min(n,\max(2,N_h))\) samples.
+\State \(\rho\gets\operatorname{clip}_{[0.05,1]}(q^{\mathrm{dir}}\exp[-E_h/\max(\operatorname{std}(d_{1:n}),10^{-8})])\).
+\State \(w_{1:n}\gets F_\theta(h,T,c,\rho)\), with all samples marked valid.
+\State \Return \(w_{1:n},\ e_{1:n}=d_{1:n}-w_{1:n}\).
+\end{algorithmic}
+\end{algorithm}

@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\DtwoPred integrates a physically inspired decomposition of the supplied DI prefix with deterministic AEP and dual-channel RUL prediction. A Wiener mean candidate and rolling-prefix STL supply the DWC estimator. Subtracting DWC from the observed DI gives EDC, which AEP represents as ordered statistical event tokens of variable-length intervals. An LSTM encodes the DWC sequence, a masked Transformer encodes the EDC tokens, and DWC-guided attention combines the two features for prediction.
+
+On the primary pooled ACAll task, \DtwoPred has the lowest device-equal RMSE, MAE and P90AE among the eleven scalar-DI predictors, at 272.74, 228.60 and 435.29 cycles. Its RMSE is lower than PM2FN's on 21 of 33 devices (Holm-adjusted Wilcoxon \(p=0.0507\)). Post hoc analysis of the pooled predictions gives RMSE of 235.69 cycles on short-lifetime devices and 312.12 on long-lifetime devices. The pooled ablations show different EDC effects by lifetime stratum. Removing EDC lowers RMSE overall and for ACSim and raises it for ACCom. External benchmark validation with independent fits on IMS, PRONOSTIA and XJTU-SY yields RMSE ranks of second, ninth and seventh among the eleven common scalar-DI predictors. These results define where the decomposition is most useful under the evaluated protocol.

@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Computational cost of \DtwoPred on the public bearing benchmarks. Fitting times average three Stage~1 folds or nine Stage~2 fold/seed runs; memory reports the maximum across those runs. Replay measurements use the registered configuration.}
+\label{tab:public_computational_cost}
+\begin{tabular}{lrrr}
+\toprule
+Measurement & IMS & PRONOSTIA & XJTU-SY \\
+\midrule
+Stage~1 candidate preparation (s/fold) & 14.24 & 76.14 & 26.54 \\
+Stage~1 fitting (s/fold) & 3.51 & 13.62 & 7.29 \\
+Stage~2 training, original (s/fold/seed) & 3.67 & 19.58 & 11.12 \\
+Stage~2 training, replay (s/fold/seed) & 3.94 & 22.54 & 11.07 \\
+Stage~1 peak allocated memory (MiB) & 84.7 & 115.2 & 105.0 \\
+Stage~2 peak allocated memory (MiB) & 35.5 & 35.5 & 35.5 \\
+trend-residual decomposition (ms/prefix) & 366.26 & 388.89 & 288.94 \\
+Residual subtraction component ($\mu$s/prefix) & 1.22 & 1.22 & 1.12 \\
+Residual partitioning (ms/prefix) & 2.58 & 2.08 & 1.79 \\
+Predictor inference, batch 1 (ms/prefix) & 3.218 & 3.560 & 3.406 \\
+Timed native prefixes across three folds & 180 & 867 & 402 \\
+Trainable predictor parameters & 164419 & 164419 & 164419 \\
+\bottomrule
+\end{tabular}
+\end{table}

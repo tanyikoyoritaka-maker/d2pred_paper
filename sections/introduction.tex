@@ -1,0 +1,56 @@
+\section{Introduction}
+
+Industrial maintenance is moving from fixed schedules towards condition-based decisions. Prognostics and Health Management (PHM) supports this transition by estimating when equipment can continue to operate safely~\citep{cite2}. Remaining Useful Life (RUL) prediction is central to this task because it links monitored degradation to maintenance timing and operational risk~\citep{ieee2}. Yet RUL remains difficult to estimate in systems whose degradation is nonlinear, non-monotonic, and interrupted by abrupt performance shifts~\citep{ieee1}. Variations in operating conditions, external disturbances, and maintenance interventions often produce time-varying trajectories that are poorly represented by a single smooth degradation curve.
+
+Existing RUL prediction methods can be categorised into model-based and data-driven approaches~\citep{ieee5,cite8}. Model-based methods describe equipment evolution through physical or stochastic models, including Paris-law crack-growth models, Expectation-Maximization degradation models, and Kalman-filter state estimation~\citep{add1,add2,add3}. Their performance depends on how well the assumed degradation model represents the system~\citep{cite9}.
+
+Data-driven methods learn predictive representations from monitoring data and are widely used in industrial prognostics~\citep{cite17}. Gamma- and Wiener-process models characterise stochastic degradation and uncertainty~\citep{add4,add5}, while support vector machines, multilayer perceptrons (MLPs), and hidden Markov models provide established machine-learning approaches~\citep{add6,add7}. Deep models extend this family through nonlinear sequence representation learning.
+
+Deep learning supports nonlinear modelling and automatic feature extraction for RUL prediction~\citep{ieee4}. Attention-based CNN-LSTM models, recurrent models with tailored objectives, Transformers, and graph or physics-informed architectures have been studied~\citep{cite23,cite24,cite25,cite26,cite27,ieee6}. Many represent degradation history as a unified sequence, leaving trend and local variation to be learned jointly.
+
+In practice, equipment degradation rarely follows a single smooth trajectory. It arises from the interplay between gradual wear and abrupt shocks. In alternating-current (AC) contactors, rapid switching can produce arc heating and mechanical shock, while sustained operation causes cumulative material ageing, contact erosion and insulation degradation~\citep{DBLP:journals/tim/WuFWLC22}. These processes have distinct temporal signatures. They motivate a predictor that models gradual wear and local disturbances jointly.
+
+Decomposition has been used to expose temporal structure for RUL prediction \citep{wang2022aeroengine,guo2021emd}. For IGBT prognostics, \citet{wang2025gateresidual} combine trend-residual decomposition with a gate-aware GRU and quantile regression. In DSFormer, \citet{li2024dsformer} use attention over sensor and time dimensions and employ feature decomposition in the decoder to extract trend information. They evaluate the model on three C-MAPSS subsets.
+
+Change-point methods use local shifts to inform prognosis. \citet{arunan2024changepoint} identify degradation onset through sustained departures from control limits derived using canonical variate analysis (CVA). The onset informs RUL labels and sensor standardisation for an LSTM that takes 50-cycle sensor windows. Online monitoring uses past lagged observations. The standard C-MAPSS test protocol uses truncated trajectories from held-out engines and caps RUL at 130 cycles. \citet{alrashid2026severity} quantify change-point severity using normalised Euclidean distance and use severity levels to specialise LSTM predictors on C-MAPSS. Table~\ref{tab:closest_literature} summarises the documented methods and evaluations.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of documented method features and evaluation protocols in closely related RUL studies.}
+\label{tab:closest_literature}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}*{5}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Feature & \citet{wang2025gateresidual} & \citet{arunan2024changepoint} & \citet{alrashid2026severity} & \citet{li2024dsformer} & \DtwoPred \\
+\midrule
+Predictor & Gate-aware GRU for IGBTs & Three-layer LSTM & Severity-specific LSTM & DSFormer with sensor and time attention & Dual-channel LSTM and Transformer \\
+Prefix-causal processing & -- & Past-lag CVA monitoring & -- & -- & Supplied DI prefix \\
+Trend-residual decomposition & Trend and residual & -- & -- & Decoder trend extraction & Shared DWC and EDC decomposition \\
+Change-point detection & -- & Sustained CVA limit breaches & Severity from normalised Euclidean distance & -- & Residual splits \\
+Adaptive variable-length partitioning & -- & Fixed 50-cycle windows & -- & -- & AEP on EDC \\
+Residual-token construction & -- & Sensor values per window & -- & -- & Ordered EDC statistics \\
+RUL uncertainty quantification & Quantile regression & Point forecasts & -- & -- & Empirical bands$^{a}$ \\
+\midrule
+Device-level partitions & -- & Separate simulated train and test engines & -- & -- & Nested physical-device folds \\
+Industrial validation & -- & -- & -- & -- & 33 industrial AC contactors \\
+Public-benchmark validation & -- & C-MAPSS FD001--FD004 & C-MAPSS & C-MAPSS FD001--FD003 & IMS, PRONOSTIA, XJTU-SY \\
+Data and code availability & -- & Public C-MAPSS$^{b}$ & Public C-MAPSS$^{b}$ & Public C-MAPSS$^{b}$ & Code and AC DI archived$^{c}$ \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+Dashes indicate that the sources reviewed did not establish the feature. The comparison uses the Arunan et al.\ author manuscript, Wang et al.\ bibliographic records, and the Al Rashid et al.\ and Li et al.\ abstracts. $^{a}$Validation-residual empirical uncertainty bands. $^{b}$NASA provides the C-MAPSS simulation data. Author code availability remains unconfirmed. $^{c}$The experimental archive contains downstream code and authorised AC DI. AC raw waveforms and the proprietary Raw-to-DI mapping are restricted. The bearing datasets are public.
+\end{minipage}
+\end{table}
+
+Here we present \DtwoPred, a Decomposition-based Dual-channel Prediction framework for RUL estimation. Its physically inspired design models gradual wear and local disturbances from the same observed degradation indicator (DI) prefix. The contribution spans three linked parts:
+\begin{enumerate}
+	\item A prefix-causal decomposition estimates the Daily Wear Component (DWC) from the supplied DI and computes the Event Disturbance Component (EDC) by subtraction. Adaptive Event Partitioning (AEP) deterministically splits EDC into variable-length intervals and represents them as ordered statistical event tokens.
+	\item A unidirectional LSTM encodes the DWC sequence and a masked Transformer encodes the EDC tokens. DWC-guided attention combines the two representations for RUL regression.
+	\item The primary industrial evaluation pools 33 eligible contactors in ACAll and uses a common predictor for all held-out devices within each fold and groups the completed predictions by final lifetime. Ablations and sensitivity analyses compare components and token settings. Separate device-wise evaluations use three public bearing benchmarks.
+\end{enumerate}
+
+The remainder of this paper is organised as follows: Section~\ref{sec:methodology} presents the proposed \DtwoPred framework in detail, including the degradation decomposition method, the dual-channel architecture, attention-guided fusion, and AEP event-tokenisation. Section~\ref{sec:experiments} reports the experimental setup, results, and comparative analyses. Finally, Section~\ref{sec:conclusion} concludes the paper.

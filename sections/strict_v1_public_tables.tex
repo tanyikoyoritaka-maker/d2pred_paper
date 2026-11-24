@@ -1,0 +1,49 @@
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Track~A controlled scalar-DI architecture comparison on XJTU-SY and PRONOSTIA (normalised-RUL percentage points). Comparators are local implementations; KGHM is a scalar-DI surrogate. Bold and underlined entries mark the lowest and second-lowest unrounded means.}
+\label{tab:comparison_public}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & \multicolumn{3}{c}{XJTU-SY} & \multicolumn{3}{c}{PRONOSTIA} \\
+ & RMSE & MAE & P90AE & RMSE & MAE & P90AE \\
+\midrule
+\DtwoPred & 17.80 & 15.55 & 25.81 & 24.12 & 20.30 & 37.37 \\
+DAG\_network & 17.78 & 14.67 & 26.61 & \textbf{20.38} & \textbf{17.34} & \textbf{30.07} \\
+PM2FN & 19.46 & 16.46 & 28.67 & \underline{21.46} & \underline{18.53} & 32.46 \\
+ATCN & 17.47 & \textbf{14.35} & 26.14 & 21.92 & 18.62 & 32.83 \\
+SBi\_Transformer & 17.45 & 15.04 & 25.67 & 22.07 & 19.36 & \underline{32.46} \\
+KGHM & \underline{17.06} & 14.80 & \underline{24.69} & 22.47 & 18.77 & 34.21 \\
+MDFA & 18.28 & 14.90 & 27.46 & 23.19 & 19.26 & 36.88 \\
+CNN & 21.68 & 18.78 & 31.13 & 23.46 & 20.11 & 35.44 \\
+TCN\_BiGRU & \textbf{16.81} & \underline{14.41} & \textbf{24.60} & 23.47 & 19.53 & 36.19 \\
+Attn\_ResDSCNN & 17.68 & 15.07 & 25.77 & 24.24 & 20.86 & 35.68 \\
+Transformer & 18.50 & 16.01 & 26.95 & 24.37 & 21.24 & 36.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Track~A controlled scalar-DI architecture comparison on IMS (normalised-RUL percentage points). Comparators are local implementations; KGHM is a scalar-DI surrogate. Bold and underlined entries mark the lowest and second-lowest unrounded means.}
+\label{tab:comparison_ims}
+\begin{tabular}{lrrr}
+\toprule
+Method & \multicolumn{3}{c}{IMS} \\
+ & RMSE & MAE & P90AE \\
+\midrule
+\DtwoPred & \underline{22.79} & \underline{18.60} & 37.87 \\
+DAG\_network & 32.42 & 27.59 & 50.08 \\
+PM2FN & 29.93 & 25.66 & 46.08 \\
+ATCN & 33.54 & 27.04 & 56.28 \\
+SBi\_Transformer & 35.35 & 29.58 & 56.51 \\
+KGHM & 22.91 & 18.91 & \underline{35.42} \\
+MDFA & 29.26 & 24.81 & 46.54 \\
+CNN & 31.36 & 26.59 & 49.18 \\
+TCN\_BiGRU & \textbf{21.34} & \textbf{17.60} & \textbf{34.88} \\
+Attn\_ResDSCNN & 34.75 & 29.94 & 52.40 \\
+Transformer & 32.79 & 27.96 & 51.38 \\
+\bottomrule
+\end{tabular}
+\end{table}

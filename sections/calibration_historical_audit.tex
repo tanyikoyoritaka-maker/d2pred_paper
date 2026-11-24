@@ -1,0 +1,50 @@
+\section{Supplementary Calibration Audit}
+\label{supp:calibration_history}
+
+\subsection{Frozen-prediction reconstruction}
+For dataset $g$, outer fold $f$, model $m$, device $u$, and observed prefix $\tau$, first average the saved point predictions over seeds 17, 42, and 73. The prediction writer has already multiplied normalised network outputs by the inner-training target scale. Calibration therefore operates in physical cycles for AC and normalised-RUL percentage points for the public benchmarks. Within each $(g,f,m)$, compute validation absolute errors and their empirical 0.95 quantile using linear interpolation. If sorted errors are $a_{(1)},\ldots,a_{(n)}$, set $h=0.95(n-1)$, $j=\lfloor h\rfloor$, and $\lambda=h-j$; then
+\[
+q=(1-\lambda)a_{(j+1)}+\lambda a_{(\min(j+2,n))}.
+\]
+Each test prefix receives $[\max(0,\widehat r-q),\widehat r+q]$ using its own dataset/fold/model radius. Fold-specific radii are applied separately. Coverage is an empirical test statistic. The validation devices also support checkpoint selection. The registered folds reserve no separate calibration set and contain one to five inner-validation devices per fold. For a split-conformal procedure with one score per device, the rank \(\lceil0.95(n_{\mathrm{cal}}+1)\rceil\) exceeds the number of available scores when \(n_{\mathrm{cal}}<19\). Future device-level calibration should reserve an independent cohort and define the device-level nonconformity score for the intended coverage target.
+
+MPIW uses the actual clipped width $U-L$. N-MPIW averages $(U-L)/S_f^{\mathrm{train}}$, where the reference is the median inner-training terminal lifetime for AC and the median inner-training first-forecast-prefix target for public bearings. This reporting scale is distinct from the network target scale. Prefix-weighted summaries average interval rows; device-equal summaries average within each device and then across devices. Retrospective stages partition endpoint/lifetime for AC and $1-r/100$ for public benchmarks into thirds. The initial-stability detector is absent from these stage definitions.
+
+Table~\ref{tab:calibration_verified_radii} gives the Full model's verified radii. The read-only audit checked all 33 ACAll radii and all 99 selected-public radii, all 5,313 selected-public ensemble intervals across eleven models, and their bounds, widths, reference scales, coverage, and stage summaries. The stored predictions and result files were unchanged. The manuscript reports both prefix-weighted and device-equal coverage. Table~\ref{tab:interval_reliability} also reports their clipped widths and normalised widths.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Verified Full-model validation q95 radii for the three outer folds. AC values are cycles; public values are normalised-RUL percentage points. AC values use the strict-v1 ACAll archive; public values use the selected release dated 12 November 2026.}
+\label{tab:calibration_verified_radii}
+\begin{tabular}{lrrr}
+\toprule
+Task & Fold 0 & Fold 1 & Fold 2 \\
+\midrule
+ACAll & 592.595376 & 529.117274 & 599.807752 \\
+
+
+IMS & 39.889868 & 33.738450 & 20.537862 \\
+PRONOSTIA & 46.430844 & 40.506624 & 35.608398 \\
+XJTU-SY & 45.139371 & 25.043085 & 27.734706 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Historical pooling and source identity}
+The earlier mixed-public helper computed the radius in memory using the key \((f,m)\) and wrote it alongside the test bounds in \path{seed_ensemble_predictions_with_intervals.csv}. Its validation aggregation dropped the dataset key while retaining the fold and model. The resulting pooled quantiles reproduce all 99 historical radii, including the \DtwoPred sequence 46.06, 34.94 and 27.97 across folds 0--2 for each public dataset. Recomputing with the dataset key on those historical predictions gives the dataset-specific values recorded in \path{historical_radius_comparison.csv}.
+
+The selected public release \path{public_release_v2_20261112} instead generates \path{statistics/validation_radii.csv} and \path{statistics/prediction_intervals.csv} using the key \((g,f,m)\). Its selected validation and test predictions come from a different set of source runs than the historical mixed archive. Table~\ref{tab:calibration_verified_radii} and Tables~S12, S22, S23 and S29 use the selected public release for interval results. A fresh reconstruction from that release's prediction CSVs reproduces its radii and test intervals. The public point-comparison tables use the same release.
+
+The nine AC Stage~1 checkpoints record runner hash \texttt{33d405a9d8c0\ldots}. The recorded decomposition hash is \texttt{7cbb0b5fddf8\ldots}. Both differ from the accessible copies. The Stage~1 trainer hash matches. Inspected nonproprietary copies and exact-path Git blobs did not recover the two recorded originals. Historical execution source version could not be independently verified. Available-version diffs preserve the checked calibration functions but include upstream training and decomposition differences; those diffs cannot certify the absent original versions. The selected public source-run protocol hashes match its archived runner and decomposition snapshots. The evidence package separates source-identity checks from numerical reconstruction of frozen outputs.
+
+The original helper also summarised nominal width as $2q$. The main table and selected public statistics use the actual clipped width $U-L$, as independently verified. Point-prediction metrics are computed from the saved per-seed predictions before band construction. The public release derives bounds from separate seed-ensemble tables. The reported models are outside the separate age-calibrated variant's affine correction. Recomputed ACAll and public point metrics match the frozen summaries. The ACSim and ACCom point estimates now group ACAll outer-test predictions. Prediction and metric file hashes matched the archived values and remained identical after reconstruction.
+
+\subsection{Software and detector provenance}
+Historical lockfiles and current requirements pin \texttt{statsmodels==0.14.4}, which is installed in the current audit environment. The exact statsmodels version used in the original experimental runs was not recorded in the available environment archive. Its called role is upstream Rolling-prefix STL. Frozen-prediction calibration, interval construction, inverse output scaling, and retrospective stage evaluation do not call statsmodels. Detector fitting uses NumPy IRLS.
+
+The formal detector setting $(k_{\min},\gamma_r,\gamma_s,W,q)$ is $(12,4,4,8,3)$ for ACAll and the public-benchmark configuration. Shared implementation constants are Huber scale 1.345, at most 30 IRLS iterations, numerical floor $10^{-8}$, and slope-scale coefficient 0.05. The serialized health-threshold field 80 is unused by this detector. These constants affect candidate generation before prediction; frozen-validation residuals and interval radii use none of them.
+
+Five recovered historical single-split searches each contain four validation configurations, seed 42, device-role lists, and a matching protocol/status hash. Their selected settings minimise validation RMSE, then MAE, then P90AE in the accessible search implementation. The ACSim and ACCom choices match the formal fixed settings; the IMS and PRONOSTIA choices differ from the formal public-benchmark setting. The searches used a different protocol from the current nested evaluation. Their records support historical validation comparison, while the adoption and outer-fold-independent freezing of the formal defaults remain unestablished. The original numerical grid rationale and selection rationale for the shared constants are undocumented. No detector sensitivity experiment is required to reconstruct intervals from frozen predictions.
+
+\subsection{Audit materials}
+The public bands use \path{calibration_audit/rebuild_bands.py}. The ACAll reconstruction and stratum aggregation use \path{device_rmse_audit/rebuild_acall_strata.py}. Its result manifest records SHA-256 values for input and generated files. The separate source-history audit records available-version diffs, Git-blob evidence, checkpoint metadata, environment metadata and historical detector-grid results.

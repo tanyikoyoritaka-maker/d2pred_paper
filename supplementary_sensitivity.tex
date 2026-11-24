@@ -1,0 +1,90 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{enumitem}
+\usepackage{subfig}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{natbib}
+\usepackage{xspace}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\providecommand{\DtwoPred}{D\textsuperscript{2}Pred\xspace}
+\begin{document}
+
+\begin{center}
+{\Large Supplementary Material}\\[4pt]
+{\large Complete Experimental Statistics and Sensitivity Results}
+\end{center}
+
+ACAll is the primary industrial task. ACSim and ACCom group the same held-out predictions by final observed lifetime. This supplement reports AC sensitivity ranges and the public
+release dated 12 November 2026. Public tables contain device-equal errors,
+bootstrap intervals, paired comparisons, reliability of validation-residual
+empirical uncertainty bands, and computational measurements for all eleven models. Physical devices are
+the statistical units. The result packages retain per-setting predictions,
+fold assignments, and calibration provenance.
+
+The manuscript reports the complete comparison, ablation and one-factor sensitivity results. This supplement gives the sensitivity grids and bootstrap intervals, paired ablation statistics, device-level results, stage-specific coverage, calibration audit, comparator and computational records, and reproducibility details.
+
+\input{sections/full_experimental_record}
+\input{sections/aep_factorial_validation_grids}
+\input{sections/calibration_historical_audit}
+\input{sections/principal_device_metrics_supplement}
+
+The companion file \path{device_rmse_audit/all_models_device_point_errors.csv} gives RMSE, MAE and P90AE by device for all eleven models on ACAll and the public benchmarks, including lifetime-stratum views for ACAll. Supplementary Table~S19 gives device-level comparisons.
+
+\input{sections/strict_v1_public_supplement}
+\input{sections/diagnostic_supplement}
+\input{sections/registered_sensitivity_results}
+\input{sections/track_a_baseline_details}
+\input{sections/ac_device_rmse_tests}
+\input{sections/stage_specific_prognostic_supplement}
+\input{sections/strict_v1_public_cost_supplement}
+\input{sections/reproducibility_appendix}
+\input{sections/wiener_stl_algorithm}
+\input{sections/arp_algorithm}
+\input{sections/mandatory_factorial_detail}
+\input{sections/ac_rmse_lifetime_supplement}
+\input{sections/acall_error_tolerance_supplement}
+
+\section*{ACAll Computational Measurements}
+\label{sec:computational_measurements}
+\input{sections/acall_online_runtime}
+
+\clearpage
+\section*{Full Fold-specific Validation Metrics}
+Table~\ref{tab:main_factorial_acall_folds} reports RMSE, MAE and P90AE for each fold and each factorial setting.
+\input{sections/factorial_fold_metrics_supplement}
+
+\section*{Information and Fitting Rules}
+\input{sections/information_fitting_supplement}
+
+\input{sections/acall_ablation_paired}
+
+\clearpage
+\section*{Relative RMSE Across One-Factor Settings}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{fig/sensitivity_relative_rmse.pdf}
+\caption{Percentage change in device-equal RMSE relative to the registered default for ACAll and each retrospective stratum, using the same ACAll fits in Table~\ref{tab:registered_sensitivity_supp}. The zero line denotes the default RMSE.}
+\label{fig:sensitivity_relative_rmse}
+\end{figure}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{ref}
+\end{document}

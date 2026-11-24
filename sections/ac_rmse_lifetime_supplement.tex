@@ -1,0 +1,27 @@
+\section*{Device-Level RMSE Differences by Lifetime Stratum}
+\label{app:ac_rmse_lifetime}
+
+Table~\ref{tab:ac_rmse_lifetime} compares the same pooled predictors on ACAll and on its two retrospective lifetime strata. PM2FN is fixed as the comparator based on overall ACAll RMSE. Each device's error averages three seed-specific RMSEs.
+
+\begin{table}[!htbp]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Descriptive device-level RMSE differences on ACAll and in its lifetime strata. RMSE differences are in cycles.}
+\label{tab:ac_rmse_lifetime}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Evaluation & Baseline & $n$ & \shortstack{D2Pred\\wins/losses} & Mean $\Delta$ & Median $\Delta$ & \shortstack{Mean gain\\on wins} & \shortstack{Mean penalty\\on losses} \\
+\midrule
+
+ACAll, pooled & PM2FN & 33 & 21/12 & 30.26 & 15.66 & 74.64 & 47.41 \\
+\quad ACSim, $L_u<1000$ & PM2FN & 17 & 10/7 & 16.70 & 9.59 & 52.13 & 33.92 \\
+\quad ACCom, $L_u\geq1000$ & PM2FN & 16 & 11/5 & 44.67 & 34.00 & 95.10 & 66.29 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.95\textwidth}
+\footnotesize $\Delta$ is baseline RMSE minus \DtwoPred{} RMSE. Mean gain averages $\Delta$ on devices with $\Delta>0$. Mean penalty averages $-\Delta$ on devices with $\Delta<0$. There are zero ties.
+\end{minipage}
+\end{table}
+
+The 16 long-lifetime devices account for 71.6\% of the sum of signed differences on ACAll. The lifetime split is descriptive. Task-wide Wilcoxon results are in Tables~\ref{tab:principal_paired_rmse} and~\ref{tab:supp_ac_rmse_tests}.

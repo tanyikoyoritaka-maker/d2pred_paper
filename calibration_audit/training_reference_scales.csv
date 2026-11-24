@@ -1,0 +1,13 @@
+group,outer_fold,training_reference_scale,inner_training_devices,inner_validation_devices,outer_test_devices
+ims,0,93.743842364532,1,1,1
+ims,1,93.743842364532,1,1,1
+ims,2,93.743842364532,1,1,1
+pronostia,0,84.91928668018932,8,2,6
+pronostia,1,86.04395604395604,9,2,5
+pronostia,2,93.50051177072672,9,2,5
+xjtu_sy,0,46.09083595407007,8,2,5
+xjtu_sy,1,68.2538340780099,8,2,5
+xjtu_sy,2,69.87865416436844,8,2,5
+ACAll,0,964.0,17,5,11
+ACAll,1,1067.0,17,5,11
+ACAll,2,794.0,17,5,11

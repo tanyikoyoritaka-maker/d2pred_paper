@@ -1,0 +1,319 @@
+{
+  "ACAll": [
+    {
+      "outer_fold": 0,
+      "train_units": [
+        4,
+        6,
+        10,
+        12,
+        14,
+        17,
+        19,
+        20,
+        22,
+        23,
+        24,
+        26,
+        31,
+        33,
+        34,
+        36,
+        37
+      ],
+      "validation_units": [
+        5,
+        7,
+        9,
+        15,
+        16
+      ],
+      "test_units": [
+        2,
+        8,
+        13,
+        18,
+        21,
+        25,
+        27,
+        28,
+        29,
+        30,
+        32
+      ]
+    },
+    {
+      "outer_fold": 1,
+      "train_units": [
+        2,
+        4,
+        6,
+        14,
+        18,
+        21,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        36
+      ],
+      "validation_units": [
+        8,
+        9,
+        13,
+        17,
+        24
+      ],
+      "test_units": [
+        5,
+        7,
+        10,
+        12,
+        15,
+        16,
+        19,
+        20,
+        22,
+        23,
+        37
+      ]
+    },
+    {
+      "outer_fold": 2,
+      "train_units": [
+        2,
+        5,
+        7,
+        8,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21,
+        22,
+        30,
+        32,
+        37
+      ],
+      "validation_units": [
+        23,
+        25,
+        27,
+        28,
+        29
+      ],
+      "test_units": [
+        4,
+        6,
+        9,
+        14,
+        17,
+        24,
+        26,
+        31,
+        33,
+        34,
+        36
+      ]
+    }
+  ],
+  "IMS": [
+    {
+      "outer_fold": 0,
+      "train_units": [
+        "1st_test_Bearing3"
+      ],
+      "validation_units": [
+        "2nd_test_Bearing1"
+      ],
+      "test_units": [
+        "1st_test_Bearing4"
+      ]
+    },
+    {
+      "outer_fold": 1,
+      "train_units": [
+        "1st_test_Bearing4"
+      ],
+      "validation_units": [
+        "2nd_test_Bearing1"
+      ],
+      "test_units": [
+        "1st_test_Bearing3"
+      ]
+    },
+    {
+      "outer_fold": 2,
+      "train_units": [
+        "1st_test_Bearing3"
+      ],
+      "validation_units": [
+        "1st_test_Bearing4"
+      ],
+      "test_units": [
+        "2nd_test_Bearing1"
+      ]
+    }
+  ],
+  "PRONOSTIA": [
+    {
+      "outer_fold": 0,
+      "train_units": [
+        "Bearing1_1",
+        "Bearing1_2",
+        "Bearing1_5",
+        "Bearing2_2",
+        "Bearing2_6",
+        "Bearing2_7",
+        "Bearing3_2",
+        "Bearing3_3"
+      ],
+      "validation_units": [
+        "Bearing2_1",
+        "Bearing3_1"
+      ],
+      "test_units": [
+        "Bearing1_3",
+        "Bearing1_6",
+        "Bearing1_7",
+        "Bearing2_3",
+        "Bearing2_4",
+        "Bearing2_5"
+      ]
+    },
+    {
+      "outer_fold": 1,
+      "train_units": [
+        "Bearing1_2",
+        "Bearing1_5",
+        "Bearing1_6",
+        "Bearing1_7",
+        "Bearing2_1",
+        "Bearing2_2",
+        "Bearing2_3",
+        "Bearing2_4",
+        "Bearing3_3"
+      ],
+      "validation_units": [
+        "Bearing1_3",
+        "Bearing2_5"
+      ],
+      "test_units": [
+        "Bearing1_1",
+        "Bearing2_6",
+        "Bearing2_7",
+        "Bearing3_1",
+        "Bearing3_2"
+      ]
+    },
+    {
+      "outer_fold": 2,
+      "train_units": [
+        "Bearing1_1",
+        "Bearing1_3",
+        "Bearing1_7",
+        "Bearing2_3",
+        "Bearing2_5",
+        "Bearing2_6",
+        "Bearing2_7",
+        "Bearing3_1",
+        "Bearing3_2"
+      ],
+      "validation_units": [
+        "Bearing1_6",
+        "Bearing2_4"
+      ],
+      "test_units": [
+        "Bearing1_2",
+        "Bearing1_5",
+        "Bearing2_1",
+        "Bearing2_2",
+        "Bearing3_3"
+      ]
+    }
+  ],
+  "XJTU-SY": [
+    {
+      "outer_fold": 0,
+      "train_units": [
+        "Bearing1_1",
+        "Bearing1_2",
+        "Bearing1_4",
+        "Bearing2_2",
+        "Bearing2_3",
+        "Bearing2_4",
+        "Bearing3_3",
+        "Bearing3_5"
+      ],
+      "validation_units": [
+        "Bearing1_5",
+        "Bearing3_1"
+      ],
+      "test_units": [
+        "Bearing1_3",
+        "Bearing2_1",
+        "Bearing2_5",
+        "Bearing3_2",
+        "Bearing3_4"
+      ]
+    },
+    {
+      "outer_fold": 1,
+      "train_units": [
+        "Bearing1_2",
+        "Bearing1_4",
+        "Bearing2_1",
+        "Bearing2_2",
+        "Bearing2_3",
+        "Bearing2_5",
+        "Bearing3_2",
+        "Bearing3_4"
+      ],
+      "validation_units": [
+        "Bearing1_3",
+        "Bearing3_5"
+      ],
+      "test_units": [
+        "Bearing1_1",
+        "Bearing1_5",
+        "Bearing2_4",
+        "Bearing3_1",
+        "Bearing3_3"
+      ]
+    },
+    {
+      "outer_fold": 2,
+      "train_units": [
+        "Bearing1_1",
+        "Bearing1_3",
+        "Bearing2_1",
+        "Bearing2_4",
+        "Bearing3_1",
+        "Bearing3_2",
+        "Bearing3_3",
+        "Bearing3_4"
+      ],
+      "validation_units": [
+        "Bearing1_5",
+        "Bearing2_5"
+      ],
+      "test_units": [
+        "Bearing1_2",
+        "Bearing1_4",
+        "Bearing2_2",
+        "Bearing2_3",
+        "Bearing3_5"
+      ]
+    }
+  ]
+}

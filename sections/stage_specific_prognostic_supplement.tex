@@ -1,0 +1,82 @@
+\section*{Stage-Specific Point-Prediction and Interval Results}
+\label{app:stage_specific_prognostic}
+
+Stages reuse the retrospective definitions used for interval coverage. AC progress is endpoint divided by observed unit lifetime; public-benchmark progress is one minus normalised RUL divided by 100. Early, Middle, and Late correspond to progress below one third, from one third to below two thirds, and at least two thirds, respectively. These labels use true RUL and completed-life information for retrospective analysis and are not model inputs. The point-error calculation averages predictions across the three seeds at each endpoint before calculating each unit's within-stage metrics. Reported errors and interval metrics are then averaged equally across units. Prefixes are not treated as independent units. Units without a sampled prediction in a stage are excluded from that stage summary and counted in the unit coverage column.
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}llrrrrrrrr@{}}
+\caption{D2Pred stage-specific point-prediction errors and aligned device-equal interval metrics. AC errors and widths are in cycles; public-benchmark values are in normalised-RUL percentage points.}\label{tab:stage_point_metrics}\\
+\toprule
+Task & Stage & Units / total & Prefixes & RMSE & MAE & P90AE & PICP & MPIW & N-MPIW \\
+\midrule
+\endfirsthead
+\caption[]{D2Pred stage-specific point-prediction errors and aligned device-equal interval metrics (continued).}\\
+\toprule
+Task & Stage & Units / total & Prefixes & RMSE & MAE & P90AE & PICP & MPIW & N-MPIW \\
+\midrule
+\endhead
+ACAll & Early & 33/33 & 205 & 341.43 & 314.90 & 449.30 & 0.816 & 1094.78 & 1.187 \\
+ACAll & Middle & 33/33 & 213 & 211.38 & 195.76 & 277.93 & 0.962 & 995.58 & 1.077 \\
+ACAll & Late & 33/33 & 240 & 185.10 & 173.10 & 244.73 & 1.000 & 847.33 & 0.919 \\
+ACSim & Early & 17/17 & 100 & 255.83 & 232.86 & 340.38 & 0.896 & 1087.11 & 1.167 \\
+ACSim & Middle & 17/17 & 110 & 197.01 & 184.99 & 255.52 & 0.971 & 959.57 & 1.022 \\
+ACSim & Late & 17/17 & 128 & 198.56 & 190.33 & 254.56 & 1.000 & 843.54 & 0.902 \\
+ACCom & Early & 16/16 & 105 & 432.37 & 402.06 & 565.03 & 0.731 & 1102.94 & 1.207 \\
+ACCom & Middle & 16/16 & 103 & 226.64 & 207.20 & 301.74 & 0.954 & 1033.83 & 1.137 \\
+ACCom & Late & 16/16 & 112 & 170.81 & 154.80 & 234.30 & 1.000 & 851.36 & 0.936 \\
+IMS & Early & 3/3 & 17 & 22.04 & 21.08 & 27.71 & 0.933 & 62.78 & 0.670 \\
+IMS & Middle & 3/3 & 21 & 20.67 & 19.79 & 25.51 & 0.667 & 62.78 & 0.670 \\
+IMS & Late & 3/3 & 22 & 16.19 & 12.54 & 24.98 & 0.917 & 52.20 & 0.557 \\
+PRONOSTIA & Early & 15/16 & 82 & 23.79 & 22.71 & 29.74 & 0.867 & 80.63 & 0.921 \\
+PRONOSTIA & Middle & 16/16 & 109 & 16.02 & 14.31 & 22.36 & 0.969 & 79.06 & 0.903 \\
+PRONOSTIA & Late & 16/16 & 98 & 23.35 & 21.36 & 30.47 & 0.856 & 72.02 & 0.821 \\
+XJTU-SY & Early & 5/15 & 21 & 29.73 & 28.37 & 36.99 & 0.867 & 75.28 & 1.481 \\
+XJTU-SY & Middle & 11/15 & 46 & 14.01 & 12.85 & 17.33 & 0.896 & 63.05 & 1.141 \\
+XJTU-SY & Late & 15/15 & 67 & 17.03 & 15.89 & 21.94 & 0.942 & 53.19 & 0.945 \\
+\bottomrule
+\end{longtable}
+\normalsize
+\setlength{\tabcolsep}{6pt}
+
+The PICP, MPIW and N-MPIW columns in Table~\ref{tab:stage_point_metrics} use equal-device aggregation within each stage. The public rows use the same reconstructed bands as Tables~S22 and~S23. Table~S22 also gives the corresponding prefix-weighted stage results.
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}lllr rrrr@{}}
+\caption{Descriptive phase-specific paired RMSE differences against the aggregate strongest baseline for each task. Positive mean differences indicate lower D2Pred RMSE.}\label{tab:stage_paired_rmse}\\
+\toprule
+Task & Stage & Baseline & Units & Mean $\Delta$ & Median $\Delta$ & D2Pred wins & Baseline wins \\
+\midrule
+\endfirsthead
+\caption[]{Descriptive phase-specific paired RMSE differences against the aggregate strongest baseline (continued).}\\
+\toprule
+Task & Stage & Baseline & Units & Mean $\Delta$ & Median $\Delta$ & D2Pred wins & Baseline wins \\
+\midrule
+\endhead
+ACAll & Early & PM2FN & 33 & 32.95 & 22.25 & 23 & 10 \\
+ACAll & Middle & PM2FN & 33 & 2.62 & $-6.06$ & 15 & 18 \\
+ACAll & Late & PM2FN & 33 & 19.93 & $-6.55$ & 13 & 20 \\
+ACSim & Early & PM2FN & 17 & 5.40 & 9.49 & 11 & 6 \\
+ACSim & Middle & PM2FN & 17 & 6.48 & $-3.81$ & 8 & 9 \\
+ACSim & Late & PM2FN & 17 & 38.63 & $-2.14$ & 8 & 9 \\
+ACCom & Early & TCN\_BiGRU & 16 & 54.03 & 36.72 & 14 & 2 \\
+ACCom & Middle & TCN\_BiGRU & 16 & 17.01 & $-8.11$ & 7 & 9 \\
+ACCom & Late & TCN\_BiGRU & 16 & 8.42 & $-6.75$ & 3 & 13 \\
+IMS & Early & TCN\_BiGRU & 3 & 3.95 & $-3.80$ & 1 & 2 \\
+IMS & Middle & TCN\_BiGRU & 3 & $-1.68$ & 5.77 & 2 & 1 \\
+IMS & Late & TCN\_BiGRU & 3 & $-0.57$ & $-5.17$ & 1 & 2 \\
+PRONOSTIA & Early & DAG\_network & 15 & $-4.74$ & 0.41 & 9 & 6 \\
+PRONOSTIA & Middle & DAG\_network & 16 & $-1.85$ & 0.86 & 9 & 7 \\
+PRONOSTIA & Late & DAG\_network & 16 & $-1.26$ & $-0.34$ & 8 & 8 \\
+XJTU-SY & Early & TCN\_BiGRU & 5 & 1.91 & 3.05 & 3 & 2 \\
+XJTU-SY & Middle & TCN\_BiGRU & 11 & $-0.64$ & 0.47 & 6 & 5 \\
+XJTU-SY & Late & TCN\_BiGRU & 15 & $-0.85$ & $-1.21$ & 6 & 9 \\
+\bottomrule
+\end{longtable}
+\normalsize
+\setlength{\tabcolsep}{6pt}
+
+On ACSim, \DtwoPred{} lowers mean RMSE against PM2FN by 5.40, 6.48 and 38.63 cycles across Early, Middle and Late. The Late median difference is \(-2.14\) cycles and \DtwoPred{} wins on eight of 17 devices. All stages use the same 17 ACSim devices and the ACAll models.
+
+The baseline for each task is selected from the aggregate device-equal RMSE comparison reported in the main paper; phase-specific test results do not determine baseline selection. Entries are descriptive device-level paired effects; no phase-wise significance tests are performed. Full per-unit metrics for all eleven architectures are archived in \texttt{stage\_specific\_device\_metrics.csv} and \texttt{stage\_specific\_paired\_baseline\_metrics.csv} in the accompanying result package.

@@ -1,0 +1,28 @@
+We measured the ACAll DI-to-RUL path at batch size one on an Intel Xeon Gold 5317 CPU and an NVIDIA RTX 2080 Ti, using all 658 held-out prefixes and the matching frozen checkpoints. After five warm-up prefixes per fold, we ran one synchronised wall-clock measurement per prefix. The measured path starts with an in-memory authorised DI prefix and ends with a host-side RUL estimate averaged across the three seed predictors. Table~\ref{tab:acall_online_runtime} gives the result by input length. The overall mean was 201.60~ms, with a 95th percentile of 467.37~ms and a maximum of 640.33~ms.
+
+Median delay increases from 78.45~ms for prefixes of 30--250 cycles to 458.11~ms for prefixes of 1001--1745 cycles.
+
+The CPU constructs the Wiener mean and rolling-prefix STL candidates, computes EDC by subtraction, applies AEP and prepares the predictor tensors. The GPU runs frozen trend fusion and the three predictor forwards. The CPU receives the fused trend and the final prediction. Mean times for decomposition, AEP, tensor preparation and transfer, and predictor forwards with readout were 189.76, 3.34, 0.38 and 8.12~ms per prefix, respectively. Decomposition includes residual subtraction and contributes 94.1\% of the total mean.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Measured ACAll delay from an in-memory DI prefix to the ensemble RUL estimate. Times are in milliseconds.}
+\label{tab:acall_online_runtime}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Prefix length (cycles) & Prefixes & Median & 95th percentile & Maximum \\
+\midrule
+$30$--$250$ & 213 & 78.45 & 120.46 & 137.92 \\
+$251$--$500$ & 196 & 163.01 & 207.10 & 237.36 \\
+$501$--$1000$ & 174 & 278.15 & 372.54 & 402.18 \\
+$1001$--$1745$ & 75 & 458.11 & 597.31 & 640.33 \\
+All & 658 & 170.72 & 467.37 & 640.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rolling-prefix STL refits the full prefix at each query. With local-regression span bounded by $w$ and the prescribed iteration counts, the smoothing passes cost $O(\tau w)$ per prefix. The period is capped at 30 and the largest resolved span at 59, giving $O(\tau)$ time and working memory with the registered bounds. Recomputing the full prefix at every cycle up to cycle $N$ therefore accumulates $O(N^2)$ STL work. AEP uses prefix sums and a bounded split grid, with time $O(\tau+K_{cp}\log(K_{cp}+1)+K d_z)$. The fixed split limit and token budget give linear time in the prefix length. The neural predictor receives a fixed 128-point DWC representation and at most 16 tokens.
+
+The retrospective evaluation uses operation cycles as its clock. Candidate prediction endpoints are spaced by 20 cycles before the sampling cap is applied. The target installation's wall-clock DI update interval and RUL response deadline are unavailable in the evaluation record. As an illustrative timing budget, 634 of the 658 measured DI-to-RUL calls completed within 500~ms. The timing budget for the complete monitor also includes acquisition, upstream DI generation, data I/O and queueing. Compliance requires timing those stages on the target hardware and comparing the complete latency with the specified deadline.
+
+Table~\ref{tab:computational_cost} gives the training and separate AC component measurements, including batch-size-eight predictor timing for AC. The public benchmark timings use a separate protocol and are given in Table~\ref{tab:public_computational_cost} and Supplementary Tables~S31--S32.

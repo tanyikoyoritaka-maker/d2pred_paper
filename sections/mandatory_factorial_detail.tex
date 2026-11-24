@@ -1,0 +1,37 @@
+\clearpage
+\section{Joint Sensitivity of Residual Partitioning and Token Budget}
+\label{sec:joint_arp_detail}
+The ACAll grid crosses \(K_{cp}\in\{8,15,24\}\) and \(K\in\{8,12,16,24,32\}\), with \(\gamma=2.5\), minimum interval length 8, and 12 token descriptors. Each fold uses its original partitions and frozen Stage~1 estimator. The three Stage~2 seeds per cell inform device-equal validation RMSE. Exact ties prefer smaller \(K_{cp}\), then smaller \(K\).
+
+Table~\ref{tab:aep_factorial_validation_grids} gives fold-specific validation RMSE. Table~\ref{tab:mandatory_factorial_cells} lists the fold means and candidate-interval and truncation diagnostics. A candidate interval is a segment before applying \(K\). Truncation counts development prefixes with more than \(K\) candidates. The archived ACAll protocol dated 15 November 2026 records the grid, criterion and selected-only test-release policy. The lifetime strata are descriptive summaries of those selected ACAll test predictions.
+
+Larger \(K_{cp}\) permits additional splits. At \(K=32\), every candidate fits because a prefix contains at most \(K_{cp}+1\leq25\) intervals. The validation RMSE interaction residuals range from \(-9.06\) to \(7.80\) cycles on ACAll. These are deviations from the additive row and column means.
+
+\begin{longtable}{lrrrrrrr}
+\caption{Factorial validation errors and representation diagnostics, averaged across outer folds. Errors are in cycles. Intervals counts the mean number of pre-cap intervals per development prefix. Truncated is the mean fold percentage of development prefixes with more than \(K\) intervals.}
+\label{tab:mandatory_factorial_cells}\\
+\toprule
+Task & \(K_{cp}\) & \(K\) & RMSE & MAE & P90AE & Intervals & Truncated (\%) \\
+\midrule
+\endfirsthead
+\toprule
+Task & \(K_{cp}\) & \(K\) & RMSE & MAE & P90AE & Intervals & Truncated (\%) \\
+\midrule
+\endhead
+ACAll & 8 & 8 & 272.50 & 229.08 & 428.26 & 8.53 & 89.4 \\
+ACAll & 8 & 12 & 265.04 & 217.78 & 421.69 & 8.53 & 0.0 \\
+ACAll & 8 & 16 & 271.72 & 228.10 & 438.86 & 8.53 & 0.0 \\
+ACAll & 8 & 24 & 267.89 & 219.26 & 433.20 & 8.53 & 0.0 \\
+ACAll & 8 & 32 & 265.64 & 219.55 & 425.32 & 8.53 & 0.0 \\
+ACAll & 15 & 8 & 263.79 & 223.15 & 418.51 & 14.41 & 89.4 \\
+ACAll & 15 & 12 & 264.41 & 223.31 & 410.28 & 14.41 & 84.7 \\
+ACAll & 15 & 16 & 268.02 & 225.94 & 431.03 & 14.41 & 0.0 \\
+ACAll & 15 & 24 & 269.28 & 224.23 & 427.84 & 14.41 & 0.0 \\
+ACAll & 15 & 32 & 269.29 & 228.92 & 419.46 & 14.41 & 0.0 \\
+ACAll & 24 & 8 & 270.98 & 229.28 & 431.08 & 20.87 & 89.4 \\
+ACAll & 24 & 12 & 275.82 & 231.88 & 447.52 & 20.87 & 84.7 \\
+ACAll & 24 & 16 & 271.13 & 225.77 & 421.38 & 20.87 & 77.8 \\
+ACAll & 24 & 24 & 274.69 & 231.76 & 436.30 & 20.87 & 65.7 \\
+ACAll & 24 & 32 & 273.36 & 225.86 & 447.51 & 20.87 & 0.0 \\
+\bottomrule
+\end{longtable}

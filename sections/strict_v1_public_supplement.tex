@@ -1,0 +1,252 @@
+\section*{Track A: Controlled Scalar-DI Comparison on Public Bearings}
+These are local downstream architectures under a common scalar-DI representation; KGHM denotes the local scalar-DI surrogate. Errors are normalised-RUL percentage points. Metrics first average seeds within each bearing and then give equal weight to bearings. Device-bootstrap intervals use 2,000 replicates (seed 20260915).
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lllrrr}
+\caption{Device-equal errors, between-device standard deviations, and confidence intervals.}\\
+\toprule
+Dataset & Method & Metric & Mean & SD & 95\% CI \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Method & Metric & Mean & SD & 95\% CI \\
+\midrule
+\endhead
+IMS & ATCN & RMSE & 33.54 & 1.06 & [32.64, 34.71] \\
+IMS & ATCN & MAE & 27.04 & 1.42 & [25.89, 28.63] \\
+IMS & ATCN & P90AE & 56.28 & 1.02 & [55.18, 57.20] \\
+IMS & Attn\_ResDSCNN & RMSE & 34.75 & 13.15 & [27.00, 49.94] \\
+IMS & Attn\_ResDSCNN & MAE & 29.94 & 11.16 & [23.29, 42.83] \\
+IMS & Attn\_ResDSCNN & P90AE & 52.40 & 20.46 & [40.34, 76.02] \\
+IMS & CNN & RMSE & 31.36 & 4.13 & [28.03, 35.98] \\
+IMS & CNN & MAE & 26.59 & 3.38 & [23.90, 30.38] \\
+IMS & CNN & P90AE & 49.18 & 4.79 & [44.95, 54.39] \\
+IMS & DAG\_network & RMSE & 32.42 & 5.93 & [28.04, 39.17] \\
+IMS & DAG\_network & MAE & 27.59 & 4.26 & [24.36, 32.42] \\
+IMS & DAG\_network & P90AE & 50.08 & 12.35 & [41.74, 64.26] \\
+IMS & KGHM & RMSE & 22.91 & 6.58 & [18.90, 30.50] \\
+IMS & KGHM & MAE & 18.91 & 4.62 & [15.91, 24.23] \\
+IMS & KGHM & P90AE & 35.42 & 13.76 & [27.47, 51.30] \\
+IMS & MDFA & RMSE & 29.26 & 1.92 & [27.70, 31.40] \\
+IMS & MDFA & MAE & 24.81 & 1.28 & [23.89, 26.27] \\
+IMS & MDFA & P90AE & 46.54 & 3.90 & [42.97, 50.71] \\
+IMS & PM2FN & RMSE & 29.93 & 4.35 & [27.32, 34.95] \\
+IMS & PM2FN & MAE & 25.66 & 3.37 & [23.49, 29.54] \\
+IMS & PM2FN & P90AE & 46.08 & 7.09 & [41.17, 54.21] \\
+IMS & SBi\_Transformer & RMSE & 35.35 & 3.53 & [32.34, 39.23] \\
+IMS & SBi\_Transformer & MAE & 29.58 & 3.04 & [27.01, 32.94] \\
+IMS & SBi\_Transformer & P90AE & 56.51 & 5.16 & [52.55, 62.34] \\
+IMS & TCN\_BiGRU & RMSE & 21.34 & 6.06 & [16.61, 28.17] \\
+IMS & TCN\_BiGRU & MAE & 17.60 & 4.83 & [13.50, 22.92] \\
+IMS & TCN\_BiGRU & P90AE & 34.88 & 11.87 & [26.69, 48.50] \\
+IMS & Transformer & RMSE & 32.79 & 5.79 & [28.75, 39.43] \\
+IMS & Transformer & MAE & 27.96 & 4.45 & [24.80, 33.06] \\
+IMS & Transformer & P90AE & 51.38 & 10.44 & [44.19, 63.35] \\
+IMS & \DtwoPred & RMSE & 22.79 & 7.73 & [16.62, 31.47] \\
+IMS & \DtwoPred & MAE & 18.60 & 6.24 & [13.89, 25.67] \\
+IMS & \DtwoPred & P90AE & 37.87 & 12.21 & [27.45, 51.30] \\
+PRONOSTIA & ATCN & RMSE & 21.92 & 6.43 & [19.15, 24.97] \\
+PRONOSTIA & ATCN & MAE & 18.62 & 5.93 & [16.03, 21.54] \\
+PRONOSTIA & ATCN & P90AE & 32.83 & 8.83 & [29.10, 37.29] \\
+PRONOSTIA & Attn\_ResDSCNN & RMSE & 24.24 & 12.93 & [18.53, 30.62] \\
+PRONOSTIA & Attn\_ResDSCNN & MAE & 20.86 & 11.82 & [15.57, 26.74] \\
+PRONOSTIA & Attn\_ResDSCNN & P90AE & 35.68 & 16.54 & [28.29, 43.79] \\
+PRONOSTIA & CNN & RMSE & 23.46 & 9.09 & [19.57, 28.32] \\
+PRONOSTIA & CNN & MAE & 20.11 & 7.70 & [16.73, 24.17] \\
+PRONOSTIA & CNN & P90AE & 35.44 & 13.87 & [29.49, 42.77] \\
+PRONOSTIA & DAG\_network & RMSE & 20.38 & 7.15 & [17.08, 23.76] \\
+PRONOSTIA & DAG\_network & MAE & 17.34 & 6.33 & [14.38, 20.37] \\
+PRONOSTIA & DAG\_network & P90AE & 30.07 & 11.56 & [24.76, 35.48] \\
+PRONOSTIA & KGHM & RMSE & 22.47 & 4.77 & [20.22, 24.73] \\
+PRONOSTIA & KGHM & MAE & 18.77 & 3.87 & [16.94, 20.64] \\
+PRONOSTIA & KGHM & P90AE & 34.21 & 6.78 & [31.04, 37.54] \\
+PRONOSTIA & MDFA & RMSE & 23.19 & 8.86 & [19.36, 27.69] \\
+PRONOSTIA & MDFA & MAE & 19.26 & 7.16 & [16.13, 22.96] \\
+PRONOSTIA & MDFA & P90AE & 36.88 & 16.32 & [29.92, 45.15] \\
+PRONOSTIA & PM2FN & RMSE & 21.46 & 10.02 & [16.87, 26.35] \\
+PRONOSTIA & PM2FN & MAE & 18.53 & 9.04 & [14.33, 23.00] \\
+PRONOSTIA & PM2FN & P90AE & 32.46 & 14.32 & [25.91, 39.38] \\
+PRONOSTIA & SBi\_Transformer & RMSE & 22.07 & 9.35 & [18.00, 26.83] \\
+PRONOSTIA & SBi\_Transformer & MAE & 19.36 & 9.08 & [15.45, 23.97] \\
+PRONOSTIA & SBi\_Transformer & P90AE & 32.46 & 12.09 & [26.99, 38.50] \\
+PRONOSTIA & TCN\_BiGRU & RMSE & 23.47 & 6.60 & [20.34, 26.66] \\
+PRONOSTIA & TCN\_BiGRU & MAE & 19.53 & 5.40 & [17.02, 22.12] \\
+PRONOSTIA & TCN\_BiGRU & P90AE & 36.19 & 10.83 & [31.15, 41.35] \\
+PRONOSTIA & Transformer & RMSE & 24.37 & 10.18 & [19.62, 29.25] \\
+PRONOSTIA & Transformer & MAE & 21.24 & 9.55 & [16.87, 25.90] \\
+PRONOSTIA & Transformer & P90AE & 36.14 & 14.44 & [29.42, 43.06] \\
+PRONOSTIA & \DtwoPred & RMSE & 24.12 & 8.07 & [20.41, 28.09] \\
+PRONOSTIA & \DtwoPred & MAE & 20.30 & 7.27 & [17.01, 23.93] \\
+PRONOSTIA & \DtwoPred & P90AE & 37.37 & 11.64 & [31.97, 43.06] \\
+XJTU-SY & ATCN & RMSE & 17.47 & 7.63 & [13.83, 21.16] \\
+XJTU-SY & ATCN & MAE & 14.35 & 6.19 & [11.45, 17.32] \\
+XJTU-SY & ATCN & P90AE & 26.14 & 12.90 & [19.99, 32.27] \\
+XJTU-SY & Attn\_ResDSCNN & RMSE & 17.68 & 8.22 & [13.63, 21.51] \\
+XJTU-SY & Attn\_ResDSCNN & MAE & 15.07 & 6.74 & [11.71, 18.28] \\
+XJTU-SY & Attn\_ResDSCNN & P90AE & 25.77 & 13.47 & [19.30, 32.11] \\
+XJTU-SY & CNN & RMSE & 21.68 & 6.73 & [18.36, 24.66] \\
+XJTU-SY & CNN & MAE & 18.78 & 5.54 & [16.01, 21.23] \\
+XJTU-SY & CNN & P90AE & 31.13 & 11.98 & [25.34, 36.80] \\
+XJTU-SY & DAG\_network & RMSE & 17.78 & 6.66 & [14.63, 21.05] \\
+XJTU-SY & DAG\_network & MAE & 14.67 & 5.68 & [11.97, 17.51] \\
+XJTU-SY & DAG\_network & P90AE & 26.61 & 11.42 & [21.09, 32.12] \\
+XJTU-SY & KGHM & RMSE & 17.06 & 6.36 & [14.08, 20.28] \\
+XJTU-SY & KGHM & MAE & 14.80 & 5.11 & [12.44, 17.38] \\
+XJTU-SY & KGHM & P90AE & 24.69 & 10.96 & [19.68, 30.30] \\
+XJTU-SY & MDFA & RMSE & 18.28 & 7.10 & [14.86, 21.74] \\
+XJTU-SY & MDFA & MAE & 14.90 & 6.02 & [11.98, 17.76] \\
+XJTU-SY & MDFA & P90AE & 27.46 & 12.24 & [21.56, 33.43] \\
+XJTU-SY & PM2FN & RMSE & 19.46 & 6.96 & [16.09, 22.82] \\
+XJTU-SY & PM2FN & MAE & 16.46 & 5.49 & [13.82, 19.11] \\
+XJTU-SY & PM2FN & P90AE & 28.67 & 12.64 & [22.63, 34.82] \\
+XJTU-SY & SBi\_Transformer & RMSE & 17.45 & 6.29 & [14.55, 20.60] \\
+XJTU-SY & SBi\_Transformer & MAE & 15.04 & 5.04 & [12.74, 17.53] \\
+XJTU-SY & SBi\_Transformer & P90AE & 25.67 & 11.12 & [20.47, 31.26] \\
+XJTU-SY & TCN\_BiGRU & RMSE & 16.81 & 7.24 & [13.50, 20.37] \\
+XJTU-SY & TCN\_BiGRU & MAE & 14.41 & 6.08 & [11.64, 17.44] \\
+XJTU-SY & TCN\_BiGRU & P90AE & 24.60 & 11.80 & [19.16, 30.44] \\
+XJTU-SY & Transformer & RMSE & 18.50 & 6.57 & [15.37, 21.70] \\
+XJTU-SY & Transformer & MAE & 16.01 & 5.55 & [13.37, 18.71] \\
+XJTU-SY & Transformer & P90AE & 26.95 & 11.11 & [21.59, 32.25] \\
+XJTU-SY & \DtwoPred & RMSE & 17.80 & 5.55 & [15.03, 20.46] \\
+XJTU-SY & \DtwoPred & MAE & 15.55 & 4.33 & [13.30, 17.59] \\
+XJTU-SY & \DtwoPred & P90AE & 25.81 & 10.60 & [20.67, 30.74] \\
+\bottomrule\end{longtable}
+\begin{longtable}{lllrrrr}
+\caption{Paired effects (baseline minus \DtwoPred), two-sided Wilcoxon statistics, and Holm-adjusted probabilities across ten baselines per dataset--metric family.}\\
+\toprule
+Dataset & Metric & Baseline & Mean effect & Statistic & $p$ & Holm $p$ \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Metric & Baseline & Mean effect & Statistic & $p$ & Holm $p$ \\
+\midrule
+\endhead
+IMS & RMSE & CNN & 8.57 & 1.0 & 0.5000 & 1.0000 \\
+IMS & RMSE & DAG\_network & 9.63 & 1.0 & 0.5000 & 1.0000 \\
+IMS & RMSE & PM2FN & 7.14 & 1.0 & 0.5000 & 1.0000 \\
+IMS & RMSE & Transformer & 10.00 & 1.0 & 0.5000 & 1.0000 \\
+IMS & RMSE & TCN\_BiGRU & -1.46 & 2.0 & 0.7500 & 1.0000 \\
+IMS & RMSE & KGHM & 0.11 & 3.0 & 1.0000 & 1.0000 \\
+IMS & RMSE & ATCN & 10.75 & 0.0 & 0.2500 & 1.0000 \\
+IMS & RMSE & MDFA & 6.46 & 1.0 & 0.5000 & 1.0000 \\
+IMS & RMSE & SBi\_Transformer & 12.56 & 0.0 & 0.2500 & 1.0000 \\
+IMS & RMSE & Attn\_ResDSCNN & 11.96 & 1.0 & 0.5000 & 1.0000 \\
+IMS & MAE & CNN & 7.99 & 1.0 & 0.5000 & 1.0000 \\
+IMS & MAE & DAG\_network & 8.99 & 0.0 & 0.2500 & 1.0000 \\
+IMS & MAE & PM2FN & 7.07 & 1.0 & 0.5000 & 1.0000 \\
+IMS & MAE & Transformer & 9.37 & 1.0 & 0.5000 & 1.0000 \\
+IMS & MAE & TCN\_BiGRU & -1.00 & 3.0 & 1.0000 & 1.0000 \\
+IMS & MAE & KGHM & 0.31 & 2.0 & 0.7500 & 1.0000 \\
+IMS & MAE & ATCN & 8.45 & 0.0 & 0.2500 & 1.0000 \\
+IMS & MAE & MDFA & 6.21 & 1.0 & 0.5000 & 1.0000 \\
+IMS & MAE & SBi\_Transformer & 10.99 & 0.0 & 0.2500 & 1.0000 \\
+IMS & MAE & Attn\_ResDSCNN & 11.35 & 1.0 & 0.5000 & 1.0000 \\
+IMS & P90AE & CNN & 11.31 & 1.0 & 0.5000 & 1.0000 \\
+IMS & P90AE & DAG\_network & 12.21 & 2.0 & 0.7500 & 1.0000 \\
+IMS & P90AE & PM2FN & 8.21 & 2.0 & 0.7500 & 1.0000 \\
+IMS & P90AE & Transformer & 13.51 & 1.0 & 0.5000 & 1.0000 \\
+IMS & P90AE & TCN\_BiGRU & -2.99 & 2.0 & 0.7500 & 1.0000 \\
+IMS & P90AE & KGHM & -2.45 & 3.0 & 1.0000 & 1.0000 \\
+IMS & P90AE & ATCN & 18.42 & 0.0 & 0.2500 & 1.0000 \\
+IMS & P90AE & MDFA & 8.67 & 1.0 & 0.5000 & 1.0000 \\
+IMS & P90AE & SBi\_Transformer & 18.65 & 0.0 & 0.2500 & 1.0000 \\
+IMS & P90AE & Attn\_ResDSCNN & 14.53 & 2.0 & 0.7500 & 1.0000 \\
+PRONOSTIA & RMSE & CNN & -0.67 & 60.0 & 0.7057 & 1.0000 \\
+PRONOSTIA & RMSE & DAG\_network & -3.74 & 38.0 & 0.1297 & 1.0000 \\
+PRONOSTIA & RMSE & PM2FN & -2.67 & 37.0 & 0.1167 & 1.0000 \\
+PRONOSTIA & RMSE & Transformer & 0.25 & 62.0 & 0.7820 & 1.0000 \\
+PRONOSTIA & RMSE & TCN\_BiGRU & -0.65 & 56.0 & 0.5619 & 1.0000 \\
+PRONOSTIA & RMSE & KGHM & -1.65 & 43.0 & 0.2114 & 1.0000 \\
+PRONOSTIA & RMSE & ATCN & -2.20 & 44.0 & 0.2312 & 1.0000 \\
+PRONOSTIA & RMSE & MDFA & -0.93 & 53.0 & 0.4637 & 1.0000 \\
+PRONOSTIA & RMSE & SBi\_Transformer & -2.05 & 54.0 & 0.4954 & 1.0000 \\
+PRONOSTIA & RMSE & Attn\_ResDSCNN & 0.11 & 61.0 & 0.7436 & 1.0000 \\
+PRONOSTIA & MAE & CNN & -0.19 & 63.0 & 0.8209 & 1.0000 \\
+PRONOSTIA & MAE & DAG\_network & -2.95 & 40.0 & 0.1591 & 1.0000 \\
+PRONOSTIA & MAE & PM2FN & -1.77 & 40.0 & 0.1591 & 1.0000 \\
+PRONOSTIA & MAE & Transformer & 0.94 & 60.0 & 0.7057 & 1.0000 \\
+PRONOSTIA & MAE & TCN\_BiGRU & -0.77 & 57.0 & 0.5966 & 1.0000 \\
+PRONOSTIA & MAE & KGHM & -1.52 & 43.0 & 0.2114 & 1.0000 \\
+PRONOSTIA & MAE & ATCN & -1.68 & 47.0 & 0.2979 & 1.0000 \\
+PRONOSTIA & MAE & MDFA & -1.04 & 52.0 & 0.4332 & 1.0000 \\
+PRONOSTIA & MAE & SBi\_Transformer & -0.93 & 63.0 & 0.8209 & 1.0000 \\
+PRONOSTIA & MAE & Attn\_ResDSCNN & 0.56 & 60.0 & 0.7057 & 1.0000 \\
+PRONOSTIA & P90AE & CNN & -1.94 & 53.0 & 0.4637 & 1.0000 \\
+PRONOSTIA & P90AE & DAG\_network & -7.30 & 28.0 & 0.0386 & 0.3864 \\
+PRONOSTIA & P90AE & PM2FN & -4.91 & 37.0 & 0.1167 & 0.9333 \\
+PRONOSTIA & P90AE & Transformer & -1.23 & 67.0 & 0.9799 & 1.0000 \\
+PRONOSTIA & P90AE & TCN\_BiGRU & -1.18 & 51.0 & 0.4037 & 1.0000 \\
+PRONOSTIA & P90AE & KGHM & -3.16 & 39.0 & 0.1439 & 1.0000 \\
+PRONOSTIA & P90AE & ATCN & -4.55 & 34.0 & 0.0833 & 0.7493 \\
+PRONOSTIA & P90AE & MDFA & -0.49 & 57.0 & 0.5966 & 1.0000 \\
+PRONOSTIA & P90AE & SBi\_Transformer & -4.91 & 46.0 & 0.2744 & 1.0000 \\
+PRONOSTIA & P90AE & Attn\_ResDSCNN & -1.70 & 68.0 & 1.0000 & 1.0000 \\
+XJTU-SY & RMSE & CNN & 3.89 & 12.0 & 0.0043 & 0.0427 \\
+XJTU-SY & RMSE & DAG\_network & -0.02 & 55.0 & 0.8040 & 1.0000 \\
+XJTU-SY & RMSE & PM2FN & 1.66 & 34.0 & 0.1514 & 1.0000 \\
+XJTU-SY & RMSE & Transformer & 0.70 & 47.0 & 0.4887 & 1.0000 \\
+XJTU-SY & RMSE & TCN\_BiGRU & -0.99 & 44.0 & 0.3894 & 1.0000 \\
+XJTU-SY & RMSE & KGHM & -0.73 & 54.0 & 0.7615 & 1.0000 \\
+XJTU-SY & RMSE & ATCN & -0.33 & 59.0 & 0.9780 & 1.0000 \\
+XJTU-SY & RMSE & MDFA & 0.48 & 53.0 & 0.7197 & 1.0000 \\
+XJTU-SY & RMSE & SBi\_Transformer & -0.34 & 58.0 & 0.9341 & 1.0000 \\
+XJTU-SY & RMSE & Attn\_ResDSCNN & -0.11 & 57.0 & 0.8904 & 1.0000 \\
+XJTU-SY & MAE & CNN & 3.22 & 13.0 & 0.0054 & 0.0537 \\
+XJTU-SY & MAE & DAG\_network & -0.88 & 55.0 & 0.8040 & 1.0000 \\
+XJTU-SY & MAE & PM2FN & 0.91 & 42.0 & 0.3303 & 1.0000 \\
+XJTU-SY & MAE & Transformer & 0.45 & 49.0 & 0.5614 & 1.0000 \\
+XJTU-SY & MAE & TCN\_BiGRU & -1.14 & 42.0 & 0.3303 & 1.0000 \\
+XJTU-SY & MAE & KGHM & -0.75 & 52.0 & 0.6788 & 1.0000 \\
+XJTU-SY & MAE & ATCN & -1.20 & 48.0 & 0.5245 & 1.0000 \\
+XJTU-SY & MAE & MDFA & -0.65 & 58.0 & 0.9341 & 1.0000 \\
+XJTU-SY & MAE & SBi\_Transformer & -0.51 & 54.0 & 0.7615 & 1.0000 \\
+XJTU-SY & MAE & Attn\_ResDSCNN & -0.48 & 52.0 & 0.6788 & 1.0000 \\
+XJTU-SY & P90AE & CNN & 5.31 & 19.0 & 0.0181 & 0.1807 \\
+XJTU-SY & P90AE & DAG\_network & 0.79 & 50.0 & 0.5995 & 1.0000 \\
+XJTU-SY & P90AE & PM2FN & 2.86 & 30.0 & 0.0946 & 0.8514 \\
+XJTU-SY & P90AE & Transformer & 1.14 & 45.0 & 0.4212 & 1.0000 \\
+XJTU-SY & P90AE & TCN\_BiGRU & -1.21 & 44.0 & 0.3894 & 1.0000 \\
+XJTU-SY & P90AE & KGHM & -1.12 & 50.0 & 0.5995 & 1.0000 \\
+XJTU-SY & P90AE & ATCN & 0.33 & 54.0 & 0.7615 & 1.0000 \\
+XJTU-SY & P90AE & MDFA & 1.65 & 44.0 & 0.3894 & 1.0000 \\
+XJTU-SY & P90AE & SBi\_Transformer & -0.14 & 58.0 & 0.9341 & 1.0000 \\
+XJTU-SY & P90AE & Attn\_ResDSCNN & -0.04 & 54.0 & 0.7615 & 1.0000 \\
+\bottomrule\end{longtable}
+\begin{longtable}{@{}llrrrrrrrr@{}}
+\caption{\DtwoPred coverage and width by retrospective life stage, from the selected public release. P denotes prefix weighting and D equal-bearing weighting. Widths are normalised-RUL percentage points.}\label{tab:supp_public_stage}\\
+\toprule
+Dataset & Stage & Prefixes & Bearings & PICP (P) & MPIW (P) & N-MPIW (P) & PICP (D) & MPIW (D) & N-MPIW (D) \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Stage & Prefixes & Bearings & PICP (P) & MPIW (P) & N-MPIW (P) & PICP (D) & MPIW (D) & N-MPIW (D) \\
+\midrule
+\endhead
+IMS & early & 17 & 3 & 0.941 & 64.05 & 0.683 & 0.933 & 62.78 & 0.670 \\
+IMS & middle & 21 & 3 & 0.667 & 62.78 & 0.670 & 0.667 & 62.78 & 0.670 \\
+IMS & late & 22 & 3 & 0.909 & 51.45 & 0.549 & 0.917 & 52.20 & 0.557 \\
+PRONOSTIA & early & 82 & 15 & 0.854 & 81.48 & 0.934 & 0.867 & 80.63 & 0.921 \\
+PRONOSTIA & middle & 109 & 16 & 0.991 & 79.17 & 0.905 & 0.969 & 79.06 & 0.903 \\
+PRONOSTIA & late & 98 & 16 & 0.867 & 71.45 & 0.813 & 0.856 & 72.02 & 0.821 \\
+XJTU-SY & early & 21 & 5 & 0.810 & 75.48 & 1.498 & 0.867 & 75.28 & 1.481 \\
+XJTU-SY & middle & 46 & 11 & 0.957 & 69.35 & 1.321 & 0.896 & 63.05 & 1.141 \\
+XJTU-SY & late & 67 & 15 & 0.955 & 56.17 & 1.032 & 0.942 & 53.19 & 0.945 \\
+\bottomrule\end{longtable}
+\begin{longtable}{llrrr}
+\caption{\DtwoPred interval reliability from the selected public release with prefix and equal-bearing aggregation. Widths are normalised-RUL percentage points; N-MPIW divides each prefix width by the fold-specific training scale.}\label{tab:supp_public_intervals}\\
+\toprule
+Dataset & Aggregation & PICP & MPIW & N-MPIW \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Aggregation & PICP & MPIW & N-MPIW \\
+\midrule
+\endhead
+IMS & Prefix & 0.833 & 58.99 & 0.629 \\
+IMS & Equal bearing & 0.833 & 58.99 & 0.629 \\
+PRONOSTIA & Prefix & 0.910 & 77.21 & 0.882 \\
+PRONOSTIA & Equal bearing & 0.885 & 77.16 & 0.881 \\
+XJTU-SY & Prefix & 0.933 & 63.72 & 1.204 \\
+XJTU-SY & Equal bearing & 0.936 & 56.23 & 1.004 \\
+\bottomrule\end{longtable}
+\endgroup

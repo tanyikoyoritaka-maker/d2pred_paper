@@ -1,0 +1,22 @@
+[
+  {
+    "training_scope": "ACAll",
+    "stratum": "ACSim",
+    "unit": 21,
+    "outer_fold": 0,
+    "prefix_length": 457,
+    "cache_sha256": "3f482badf5bddfa0664f4dbac1f9f0d0269eae4c1f5f4ac60ed51f689575986e",
+    "trend_checkpoint_sha256": "29ea8aa872e0f8ecee7f59b945c27de1b537057b031f46de1f8728f7ea6ed4f1",
+    "max_absolute_additivity_error": 2.3096799850463867e-07
+  },
+  {
+    "training_scope": "ACAll",
+    "stratum": "ACCom",
+    "unit": 25,
+    "outer_fold": 0,
+    "prefix_length": 1635,
+    "cache_sha256": "3f482badf5bddfa0664f4dbac1f9f0d0269eae4c1f5f4ac60ed51f689575986e",
+    "trend_checkpoint_sha256": "29ea8aa872e0f8ecee7f59b945c27de1b537057b031f46de1f8728f7ea6ed4f1",
+    "max_absolute_additivity_error": 2.2351741790771484e-07
+  }
+]

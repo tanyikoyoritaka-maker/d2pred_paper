@@ -1,0 +1,106 @@
+\section*{Public Benchmark Computational Cost}
+The measurements use an NVIDIA RTX 2080 Ti, PyTorch 2.6.0 with CUDA 12.4, float32, and two CPU threads. Each dataset/model entry summarises three outer folds and seeds 17, 42, and 73 (nine predictor runs). Training uses batch size 8, the registered 50-epoch maximum, and validation-based checkpoint selection and early stopping. Times therefore describe the executed training budget, including variation in stopping epoch.
+
+Table~S31 separates recorded original training times from isolated replay measurements. Parameter counts cover the trainable predictor. Peak allocated and reserved GPU memory are maxima across the nine fitting runs, captured before final prediction; they exclude CUDA driver/context memory. Trend-estimator fitting, candidate preparation, and native-prefix preprocessing are reported in Table~\ref{tab:public_computational_cost}.
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{llrrrrr}
+\caption{Predictor training cost on the public bearing benchmarks. Times are mean seconds per fold/seed; memory is MiB.}\\
+\toprule
+Dataset & Method & Parameters & Original (s) & Replay (s) & Allocated & Reserved \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Method & Parameters & Original (s) & Replay (s) & Allocated & Reserved \\
+\midrule
+\endhead
+IMS & \DtwoPred & 164419 & 3.67 & 3.94 & 35.5 & 42.0 \\
+IMS & CNN & 6465 & 0.57 & 0.93 & 17.3 & 22.0 \\
+IMS & DAG\_network & 65153 & 1.30 & 1.67 & 44.8 & 68.0 \\
+IMS & PM2FN & 25281 & 0.76 & 1.07 & 18.4 & 24.0 \\
+IMS & Transformer & 67330 & 2.05 & 2.23 & 26.1 & 32.0 \\
+IMS & TCN\_BiGRU & 31681 & 1.73 & 2.08 & 40.9 & 44.0 \\
+IMS & KGHM & 34049 & 1.19 & 1.43 & 43.5 & 46.0 \\
+IMS & ATCN & 74882 & 1.24 & 1.48 & 21.5 & 28.0 \\
+IMS & MDFA & 21154 & 1.07 & 1.37 & 19.3 & 24.0 \\
+IMS & SBi\_Transformer & 115650 & 2.55 & 2.94 & 51.7 & 58.0 \\
+IMS & Attn\_ResDSCNN & 14113 & 1.18 & 1.54 & 20.1 & 26.0 \\
+\midrule
+PRONOSTIA & \DtwoPred & 164419 & 19.58 & 22.54 & 35.5 & 42.0 \\
+PRONOSTIA & CNN & 6465 & 2.83 & 3.22 & 17.3 & 22.0 \\
+PRONOSTIA & DAG\_network & 65153 & 6.41 & 7.94 & 44.8 & 68.0 \\
+PRONOSTIA & PM2FN & 25281 & 3.51 & 4.55 & 18.4 & 24.0 \\
+PRONOSTIA & Transformer & 67330 & 10.08 & 13.57 & 26.1 & 32.0 \\
+PRONOSTIA & TCN\_BiGRU & 31681 & 8.42 & 10.88 & 40.9 & 44.0 \\
+PRONOSTIA & KGHM & 34049 & 5.69 & 6.98 & 43.5 & 46.0 \\
+PRONOSTIA & ATCN & 74882 & 6.03 & 7.47 & 21.5 & 28.0 \\
+PRONOSTIA & MDFA & 21154 & 5.76 & 6.20 & 19.3 & 24.0 \\
+PRONOSTIA & SBi\_Transformer & 115650 & 14.96 & 16.18 & 51.7 & 58.0 \\
+PRONOSTIA & Attn\_ResDSCNN & 14113 & 6.08 & 6.69 & 20.1 & 26.0 \\
+\midrule
+XJTU-SY & \DtwoPred & 164419 & 11.12 & 11.07 & 35.5 & 42.0 \\
+XJTU-SY & CNN & 6465 & 1.43 & 1.80 & 17.3 & 22.0 \\
+XJTU-SY & DAG\_network & 65153 & 4.15 & 4.53 & 44.8 & 68.0 \\
+XJTU-SY & PM2FN & 25281 & 2.43 & 2.70 & 18.4 & 24.0 \\
+XJTU-SY & Transformer & 67330 & 6.39 & 6.33 & 26.1 & 32.0 \\
+XJTU-SY & TCN\_BiGRU & 31681 & 5.18 & 5.49 & 40.9 & 44.0 \\
+XJTU-SY & KGHM & 34049 & 3.57 & 3.74 & 43.5 & 46.0 \\
+XJTU-SY & ATCN & 74882 & 3.63 & 3.87 & 21.5 & 28.0 \\
+XJTU-SY & MDFA & 21154 & 4.15 & 4.57 & 19.3 & 24.0 \\
+XJTU-SY & SBi\_Transformer & 115650 & 8.11 & 8.03 & 51.7 & 58.0 \\
+XJTU-SY & Attn\_ResDSCNN & 14113 & 3.32 & 3.70 & 20.1 & 26.0 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Table~\ref{tab:supp_public_inference_cost} uses the original selected checkpoints, batch size 1, twenty warmup forwards, and three timed repetitions per held-out prefix. Inputs are already on the GPU. Wall latency includes CUDA synchronization and excludes preprocessing and host-to-device transfers. For each run, the mean, median, and 95th percentile are computed over all timed prefix repetitions; each reported column then averages those run-level statistics equally across nine runs. CUDA-event means are provided alongside synchronized wall times.
+\begingroup\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{llrrrr}
+\caption{Predictor inference latency on the public bearing benchmarks (batch size 1; ms/prefix). P50 and P95 are averages of within-run percentiles.}\label{tab:supp_public_inference_cost}\\
+\toprule
+Dataset & Method & Mean wall & P50 wall & P95 wall & CUDA event \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Method & Mean wall & P50 wall & P95 wall & CUDA event \\
+\midrule
+\endhead
+IMS & \DtwoPred & 3.218 & 3.217 & 3.264 & 3.182 \\
+IMS & CNN & 0.394 & 0.393 & 0.420 & 0.365 \\
+IMS & DAG\_network & 0.763 & 0.762 & 0.814 & 0.733 \\
+IMS & PM2FN & 0.643 & 0.643 & 0.686 & 0.613 \\
+IMS & Transformer & 0.845 & 0.843 & 0.886 & 0.817 \\
+IMS & TCN\_BiGRU & 1.350 & 1.355 & 1.393 & 1.318 \\
+IMS & KGHM & 0.794 & 0.787 & 0.859 & 0.773 \\
+IMS & ATCN & 1.027 & 1.034 & 1.064 & 0.997 \\
+IMS & MDFA & 0.810 & 0.810 & 0.833 & 0.781 \\
+IMS & SBi\_Transformer & 1.638 & 1.640 & 1.704 & 1.612 \\
+IMS & Attn\_ResDSCNN & 0.807 & 0.807 & 0.861 & 0.775 \\
+\midrule
+PRONOSTIA & \DtwoPred & 3.560 & 3.547 & 3.621 & 3.519 \\
+PRONOSTIA & CNN & 0.334 & 0.338 & 0.352 & 0.309 \\
+PRONOSTIA & DAG\_network & 0.850 & 0.860 & 0.875 & 0.814 \\
+PRONOSTIA & PM2FN & 0.638 & 0.642 & 0.658 & 0.607 \\
+PRONOSTIA & Transformer & 0.892 & 0.902 & 0.918 & 0.862 \\
+PRONOSTIA & TCN\_BiGRU & 1.269 & 1.272 & 1.297 & 1.239 \\
+PRONOSTIA & KGHM & 0.798 & 0.804 & 0.818 & 0.773 \\
+PRONOSTIA & ATCN & 1.115 & 1.122 & 1.142 & 1.082 \\
+PRONOSTIA & MDFA & 0.891 & 0.901 & 0.919 & 0.859 \\
+PRONOSTIA & SBi\_Transformer & 1.769 & 1.775 & 1.813 & 1.738 \\
+PRONOSTIA & Attn\_ResDSCNN & 0.745 & 0.751 & 0.764 & 0.716 \\
+\midrule
+XJTU-SY & \DtwoPred & 3.406 & 3.408 & 3.466 & 3.368 \\
+XJTU-SY & CNN & 0.403 & 0.405 & 0.446 & 0.373 \\
+XJTU-SY & DAG\_network & 0.762 & 0.774 & 0.793 & 0.732 \\
+XJTU-SY & PM2FN & 0.646 & 0.650 & 0.688 & 0.616 \\
+XJTU-SY & Transformer & 0.818 & 0.824 & 0.840 & 0.790 \\
+XJTU-SY & TCN\_BiGRU & 1.278 & 1.280 & 1.325 & 1.249 \\
+XJTU-SY & KGHM & 0.766 & 0.770 & 0.793 & 0.745 \\
+XJTU-SY & ATCN & 1.110 & 1.119 & 1.143 & 1.078 \\
+XJTU-SY & MDFA & 0.946 & 0.957 & 0.983 & 0.911 \\
+XJTU-SY & SBi\_Transformer & 1.532 & 1.534 & 1.569 & 1.511 \\
+XJTU-SY & Attn\_ResDSCNN & 0.794 & 0.796 & 0.854 & 0.763 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The cost package contains 315 completed measurement jobs: nine Stage~1 fits, nine preprocessing jobs covering 1,449 native prefixes, and 297 predictor training/inference jobs. The inference summaries use 47,817 timed prefix repetitions. Replay checkpoints, per-job measurement records, and source records are retained under \path{public_cost_replay_v1_20261112}; the prediction comparisons use the original predictive release.

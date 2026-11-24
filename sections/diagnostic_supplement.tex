@@ -1,0 +1,43 @@
+\section*{IMS Public-Benchmark Diagnostic Details}
+\label{app:ims_diagnostic}
+
+The IMS outer-test protocol contains three independent bearings, with 20 retained prefixes per test bearing. Table~\ref{tab:ims_device_diagnostics} reports the frozen \DtwoPred{} errors and signed bias, alongside the per-bearing RMSEs of TCN\_BiGRU and KGHM under the same fold-local DI. Table~\ref{tab:ims_representation_diagnostics} summarises held-out DI and cached trend-residual and partition statistics.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{IMS errors by bearing under the common scalar-DI protocol. All errors are in normalised-RUL percentage points.}
+\label{tab:ims_device_diagnostics}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{\DtwoPred} & TCN\_BiGRU & KGHM \\
+\cmidrule(lr){4-7}
+Bearing & Records & Prefixes & RMSE & MAE & P90AE & Bias & RMSE & RMSE \\
+\midrule
+\texttt{1st\_test\_Bearing3} & 2,031 & 20 & 16.62 & 13.89 & 27.45 & $-2.52$ & 28.17 & 30.50 \\
+\texttt{1st\_test\_Bearing4} & 2,031 & 20 & 20.29 & 16.22 & 34.85 & $-2.47$ & 19.22 & 18.90 \\
+\texttt{2nd\_test\_Bearing1} & 984 & 20 & 31.47 & 25.67 & 51.30 & $+24.36$ & 16.61 & 19.32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Fold-local IMS DI and decomposition statistics, averaged over the 20 cached test prefixes. Residual energy ratio is mean squared residual divided by mean squared DI. Token and split counts come from the partition recorded for each cached prefix.}
+\label{tab:ims_representation_diagnostics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Test bearing & DI--cycle Spearman & DI down steps & Residual/DI energy & Trend variance & Residual variance & Mean tokens & Mean splits \\
+\midrule
+\texttt{1st\_test\_Bearing3} & 0.753 & 47.4\% & 0.0968 & 0.0789 & 0.00954 & 6.75 & 5.75 \\
+\texttt{1st\_test\_Bearing4} & 0.785 & 47.0\% & 0.0109 & 1.352 & 0.0637 & 10.10 & 9.10 \\
+\texttt{2nd\_test\_Bearing1} & 0.806 & 47.8\% & 0.0569 & 2.348 & 4.299 & 5.50 & 4.50 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Within the fitted folds for Bearings~3 and~4 from test~1 and Bearing~1 from test~2, respectively, 0.0\%, 9.2\% and 63.1\% of held-out DI observations fall outside their own training bearing's minimum and maximum. For Bearing~1 from test~2, the held-out DI ranges from $-8.56$ to $135.57$, compared with $-2.38$ to $6.57$ in training. The fold-specific projections give each comparison its own DI scale.
+
+Mean stable fractions for the same bearings are 0.194, 0.034 and 0.055. The corresponding mean Wiener reliabilities are 0.833, 0.095 and 0.092. The 16-token output length is reached by 10\%, 25\% and 25\% of the test prefixes, respectively. At most 15 accepted splits produce at most 16 intervals, which fit the frozen budget $K=16$ without truncation. The highest error occurs on the bearing with an intermediate residual-energy ratio and the fewest splits on average. The DI extrapolation and the contrasting errors of predictors using the same input motivate component-specific comparisons.
+
+There are three independent test bearings. The exact two-sided signed-rank test has a minimum attainable unadjusted $p$ of 0.25 at this sample size. Holm-adjusted $p$ is 1.00 for all ten IMS RMSE comparisons.

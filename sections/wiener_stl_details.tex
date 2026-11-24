@@ -1,0 +1,96 @@
+\section{Wiener Mean and Rolling-prefix STL: Complete Definitions}
+\label{app:wiener_stl_details}
+
+Algorithm~\ref{alg:prefix_candidates} summarises the decomposition. The definitions below describe the accessible strict-v1 implementation from the supplied DI onward. Every candidate call receives one finite, nonempty prefix, represented internally in native DI units. The registered settings disable candidate clipping to the prefix range. Candidate arrays are returned in single precision. The healthy-prefix label denotes the detector's initial-stability interval, without an external health-state annotation.
+
+\subsection{Huber Line Fitting and Initial-Stability Detection}
+For any vector \(y\), define
+\begin{equation}
+ M(y)=\max\!\left(1.4826\operatorname{median}|y-\operatorname{median}(y)|,\epsilon\right),\qquad\epsilon=10^{-8}.
+ \label{eq:detector_mad}
+\end{equation}
+For a line fit on \(n\) samples, \(X_i=(1,i-1)\). Initialise \(\beta\) by ordinary least squares. At each IRLS iteration compute \(r=y-X\beta\), \(s=M(r)\), and
+\begin{equation}
+ z_i=\frac{|r_i|}{1.345s},\qquad
+ \omega_i=\begin{cases}1,&z_i\leq1,\\1/z_i,&z_i>1.\end{cases}
+ \label{eq:huber_weights}
+\end{equation}
+Refit by weighted least squares using \(\sqrt{\omega_i}X_i\) and \(\sqrt{\omega_i}y_i\). Stop when the largest absolute coefficient change is at most \(10^{-8}\), or after 30 updates. The final residual is recomputed using the returned coefficients. This procedure is used both for baseline/local detector lines and for refitting the Wiener mean candidate.
+
+Let \(n=\tau\), \(k=k_{\min}\), and \(\ell\) be the rolling-window length. Fit the baseline to \(d_{1:\min(n,k)}\), obtaining \((\beta_{00},\mu_0)\), baseline MAD \(M_0\), and residuals \(r_j=d_j-\beta_{00}-\mu_0(j-1)\) within the current prefix. Define
+\begin{equation}
+ S_0=\max\!\left(\frac{M_0}{\max(\ell,2)},0.05|\mu_0|,\epsilon\right).
+ \label{eq:baseline_slope_scale}
+\end{equation}
+Initialise \(N_h=n\). For \(j=k+1,\ldots,n\), let \(a_j=\max(1,j-\ell+1)\), \(\ell_j=j-a_j+1\), \(M_j=\max(M(r_{a_j:j}),M_0)\), and let \(\mu_j\) be the Huber slope fitted to \(d_{a_j:j}\) using local zero-based time. A departure occurs exactly when
+\begin{equation}
+ |r_j|>\gamma_r M_j\quad\text{or}\quad
+ |\mu_j-\mu_0|>\gamma_s\max\!\left(\frac{M_j}{\max(\ell_j,2)},S_0\right).
+ \label{eq:stable_departure}
+\end{equation}
+At the first run of \(q\) consecutive departures beginning at one-based index \(j_0\), set \(N_h=j_0-1\) and stop. A non-departure resets the run counter. If \(n\leq k\), there are no samples to scan. If no complete run is found, retain \(N_h=n\). There is no separate maximum search length: the scan ends at the current \(n\). A detected boundary is at least \(k\), and confirmation requires \(q-1\) additional available samples after the first departure. The scan and subsequent line refit are rerun on each supplied prefix; until confirmation, the entire prefix is used for the line fit.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Fixed initial-stability and STL post-smoothing settings.}
+\label{tab:stable_detector_settings}
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & \(k_{\min}\) & \(\ell\) & \(q\) & \(\gamma_r\) & \(\gamma_s\) & Post-smoothing fraction \\
+\midrule
+ACAll (primary) & 12 & 8 & 3 & 4 & 4 & 0 \\
+IMS, PRONOSTIA, XJTU-SY & 12 & 8 & 3 & 4 & 4 & 0.035 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These are fixed runner settings. The AC checkpoints also record the detector settings, and both AC and public checkpoints record the fusion post-smoothing settings; the formal candidate call performs no detector hyperparameter search. ACAll uses one common setting without choosing a detector according to the device's final lifetime. Historical single-split validation grids recover the same ACSim and ACCom settings. The formal runner uses fixed settings; the archive does not establish their adoption and outer-fold-independent freezing for the current nested evaluation. The initial numerical grid rationale is also undocumented. Supplementary Calibration Audit separates this development evidence from the fixed-prediction interval calculation. The configuration field \texttt{health\_threshold\_percent=80} belongs to a separate alternative routine and is not read by this initial-stability detector.
+
+After detection, refit the line on \(d_{1:N_h}\) and evaluate \(h_t=\beta_0+\mu(t-1)\) through \(n\). For \(N_h<2\), use the constant \(d_1\). Let
+\begin{equation}
+ E_h=\sqrt{\frac{1}{N_h}\sum_{i=1}^{N_h}(d_i-\beta_0-\mu(i-1))^2}.
+ \label{eq:healthy_fit_error}
+\end{equation}
+The singleton case sets \(E_h=0\). The stored \texttt{sigma} is the population standard deviation of these fit residuals and is diagnostic only. No simulated Brownian term enters either the candidates or the fusion network.
+
+\subsection{Rolling-prefix STL Settings and Fallback}
+The call is \texttt{STL(di, period=P, robust=True).fit().trend}. The requirements pin \texttt{statsmodels==0.14.4}. Table~\ref{tab:stl_exact_settings} gives the resolved settings verified in that version, rather than leaving library defaults implicit. The automatic period is a function of the current sample count, not an estimate of a physical operating period.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Resolved STL configuration for the pinned library.}
+\label{tab:stl_exact_settings}
+\begin{tabular}{ll}
+\toprule
+Parameter & Value or exact rule \\
+\midrule
+Period \(P\) & \(\min(30,\max(2,\lfloor n/4\rfloor))\) \\
+Seasonal span & 7 \\
+Trend span & \(r+(1-r\bmod2)\), \(r=\lceil1.5P/(1-1.5/7)\rceil\) \\
+Low-pass span & Smallest odd integer strictly greater than \(P\) \\
+Seasonal / trend / low-pass degrees & 1 / 1 / 1 \\
+Seasonal / trend / low-pass jumps & 1 / 1 / 1 \\
+Robust & True \\
+Fit inner / outer iterations & 2 / 15 \\
+Minimum length & \(n\geq\max(2P+1,2P)=2P+1\) \\
+Fallback window & 5; partial windows at the start \\
+Candidate clipping & Disabled \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, periods 2, 11, and 30 resolve to trend spans 5, 21, and 59, respectively. With the registered period rule, prefixes of length 1--4 use the fallback; length 5 is the first eligible STL prefix. The same fallback is used if the STL call raises \texttt{ImportError}, \texttt{ValueError}, \texttt{RuntimeError}, or \texttt{numpy.linalg.LinAlgError}. Other exceptions are not intercepted. It computes the complete historical candidate by trailing means, \(T_t=\sum_{i=\max(1,t-4)}^td_i/\min(5,t)\), not one constant mean broadcast over the prefix.
+
+The AC settings apply no additional smoothing. In the selected public-bearing release, a post-smoother is applied to the returned STL or fallback candidate before reliability and fusion. For \(n<5\) it is an identity. Otherwise initialize \(v=\max(3,\operatorname{round}(0.035n))\), using Python's round-to-even rule; cap \(v\) by 101 and the largest odd integer at most \(n\), then set \(v=\max(3,v\mathbin{\vert}1)\), where the bitwise operation makes the width odd. Convolve with a length-\(v\) uniform kernel after replicating each edge \(\lfloor v/2\rfloor\) times. This centred operation remains within the current prefix. Neither STL nor the public post-smoother is required to be one-sided at internal historical samples.
+
+\subsection{Reliability, Fusion, and Information Scope}
+For each prefix, use \(c=N_h/n\), \(s_d=\max(\operatorname{std}(d_{1:n};\mathrm{ddof}=0),10^{-8})\), and \(m=\min(n,\max(2,N_h))\). Fit ordinary least-squares slopes to the first \(m\) samples of the single-precision Wiener mean and final STL candidates. The direction factor is 1 for a nonnegative slope product, including zero, and 0.15 for a negative product; it is 1 for a singleton prefix. Reliability is \(\rho=\operatorname{clip}_{[0.05,1]}(\exp(-E_h/s_d)q^{\mathrm{dir}})\). Its scale uses the whole available prefix, whereas the Huber fit error uses the detected initial interval. All these quantities are recomputed per prefix.
+
+At valid sample \(t\), set \(u_t=(t-1)/\max(n-1,1)\) and prior weight \(\alpha_t=\rho\operatorname{sigmoid}((c-u_t)/0.08)\). The minimum transition fraction is zero. The network adds a bounded gate adjustment \(0.10\tanh g_\theta(h,T)_t\), clips the resulting gate to \([0,1]\), and forms a convex candidate anchor. A temporal-autoencoder correction is bounded by \(0.05D\), where \(D=\sqrt{\max(n^{-1}\sum_t(h_t-T_t)^2,10^{-8})}\). There is no hard selection between candidates. The frozen network produces DWC, and EDC is the supplied DI minus that same DWC. Candidate generation occurs before any predictor-side fixed-length interpolation or training-fitted input normalisation.
+
+All candidate decisions described here are functions of \(d_{1:\tau}\), fixed settings, and the frozen fold-specific network. STL, centred post-smoothing, and temporal convolutions can revise historical estimates within that prefix. Offline endpoint sampling is a separate operation: the registered AC schedule includes the final record endpoint and uses the complete record length when retaining at most 20 evaluation prefixes. Accordingly, the audit supports endpoint-level candidate causality, not a claim that the evaluation query schedule is generated online. Upstream Raw-to-DI lifecycle handling is not disclosed due to proprietary and patent-restricted implementation.
+
+\subsection{Version Evidence}
+The nine AC Stage~1 checkpoints corroborate the detector, candidate, and fusion settings above. Their recorded hashes for the AC runner and fusion implementation differ from the accessible source copies; the recorded Stage~1 trainer hash matches. The exact hash-matching historical copies of the two differing files were not located in the accessible nonproprietary sources. Thus the procedural definitions are verified against the accessible implementation and the stored configurations, while exact historical source equivalence remains unestablished. The library pin and current installed STL defaults were verified; the original AC environment record does not attest the installed \texttt{statsmodels} version. The accompanying implementation audit records these provenance limits separately from the fixed-endpoint data-dependency checks.

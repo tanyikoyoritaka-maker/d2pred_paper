@@ -1,0 +1,32 @@
+\begin{table}[!htbp]
+\centering
+\caption{Complete fold-specific factorial inner-validation results on ACAll (cycles).}
+\label{tab:main_factorial_acall_folds}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+\(K_{cp}\) & \(K\) & \multicolumn{3}{c}{Fold 0} & \multicolumn{3}{c}{Fold 1} & \multicolumn{3}{c}{Fold 2} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ &  & RMSE & MAE & P90AE & RMSE & MAE & P90AE & RMSE & MAE & P90AE \\
+\midrule
+8 & 8 & 283.45 & 244.23 & \underline{420.72} & 255.16 & 213.22 & 413.96 & 278.88 & 229.78 & 450.11 \\
+8 & 12 & 283.74 & 240.27 & 457.20 & 250.97 & 204.91 & 421.34 & \textbf{260.41} & \textbf{208.16} & \textbf{386.53} \\
+8 & 16 & 283.82 & 241.64 & 460.48 & 253.79 & 210.51 & 416.11 & 277.55 & 232.17 & 439.98 \\
+8 & 24 & 286.27 & 240.36 & 460.50 & 253.35 & 205.62 & 426.45 & \underline{264.04} & \underline{211.80} & 412.65 \\
+8 & 32 & \underline{275.40} & \underline{232.72} & 436.97 & 255.20 & 208.39 & 421.16 & 266.32 & 217.53 & 417.83 \\
+15 & 8 & 276.46 & 237.07 & 434.94 & \textbf{237.75} & \textbf{200.67} & \textbf{371.12} & 277.17 & 231.71 & 449.46 \\
+15 & 12 & \textbf{268.44} & \textbf{231.25} & \textbf{406.59} & \underline{245.11} & \underline{202.37} & \underline{381.21} & 279.69 & 236.31 & 443.04 \\
+15 & 16 & 284.19 & 245.23 & 448.34 & 253.45 & 209.39 & 422.15 & 266.42 & 223.19 & 422.59 \\
+15 & 24 & 286.55 & 246.42 & 444.54 & 256.62 & 210.87 & 426.50 & 264.68 & 215.40 & \underline{412.48} \\
+15 & 32 & 280.51 & 242.79 & 430.52 & 252.74 & 210.13 & 405.95 & 274.62 & 233.84 & 421.92 \\
+24 & 8 & 280.59 & 243.76 & 433.99 & 252.57 & 210.73 & 410.56 & 279.79 & 233.36 & 448.68 \\
+24 & 12 & 288.86 & 246.18 & 462.19 & 259.18 & 214.02 & 438.35 & 279.42 & 235.44 & 442.01 \\
+24 & 16 & 279.12 & 239.81 & 427.83 & 252.63 & 203.73 & 393.18 & 281.65 & 233.76 & 443.14 \\
+24 & 24 & 287.12 & 241.69 & 453.25 & 259.18 & 219.19 & 412.36 & 277.75 & 234.39 & 443.28 \\
+24 & 32 & 286.61 & 243.13 & 462.95 & 254.87 & 208.70 & 426.43 & 278.61 & 225.75 & 453.14 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underlined values mark the lowest and second-lowest distinct errors using unrounded means. Rankings are within each fold and metric. Each fold selects by RMSE.\end{minipage}
+\end{table}
+

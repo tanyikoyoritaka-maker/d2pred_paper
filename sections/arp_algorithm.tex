@@ -1,0 +1,29 @@
+\begin{algorithm}[!htbp]
+\caption{Adaptive Event Partitioning and residual-token construction}
+\label{alg:arp_residual_token}
+\small
+\begin{algorithmic}[1]
+\Require Nonempty EDC prefix of length \(\tau\), sensitivity \(\gamma\), minimum segment length \(m\), split limit \(K_{cp}\), token budget \(K\)
+\Ensure Token matrix \(Z\), mask \(M\), accepted split set \(\mathcal P\)
+\If{\(\tau<2m\)} \State Tokenise \([0,\tau)\) and return the padded token, mask and empty split set. \EndIf
+\State Compute float64 prefix sums and squared sums; let \(n=\tau\).
+\State Compute \(\sigma=1.4826\,\operatorname{median}|\Delta e-\operatorname{median}(\Delta e)|\).
+\State Set heuristic threshold \(\theta=\gamma\max(\sigma^2,10^{-8})\log(\max(n,3))\).
+\State Initialise LIFO stack \(\mathcal A\gets[(0,n)]\), accepted set \(\mathcal P\gets\emptyset\).
+\While{\(\mathcal A\neq\emptyset\) and \(|\mathcal P|<K_{cp}\)}
+  \State Pop the last half-open interval \([a,b)\).
+  \If{\(b-a<2m\)} \State \textbf{continue} \EndIf
+  \State \(q_I=b-a-2m+1\), \(s_I=\max(1,\lfloor q_I/128\rfloor)\).
+  \State Enumerate \(p=a+m,a+m+s_I,\ldots\le b-m\) in ascending order.
+  \State \((g^\star,p^\star)\gets\max_p(G(a,b,p),p)\) over the grid (larger \(p\) on an exact tie).
+  \If{\(g^\star>\theta\)}
+    \State Add \(p^\star\) to \(\mathcal P\).
+    \State Push \([a,p^\star)\), then \([p^\star,b)\) (processed first).
+  \EndIf
+\EndWhile
+\State Sort \(\mathcal P\); form intervals from boundaries \(0,\mathcal P,n\).
+\State Compute 12 statistics per chronological interval, including \(J(a,b)\).
+\State Keep the final \(K\) rows if needed; otherwise right-pad rows and mask with zeros.
+\State \Return \(Z,M,\mathcal P\).
+\end{algorithmic}
+\end{algorithm}

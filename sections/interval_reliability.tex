@@ -1,0 +1,41 @@
+\subsubsection{Prediction-interval reliability}
+\label{sec:interval_reliability}
+
+Table~\ref{tab:interval_reliability} reports empirical coverage and mean interval width for validation-residual empirical uncertainty bands. The saved predictions are in operation cycles for AC and normalised-RUL percentage points for the public benchmarks. Band construction averages the three seed predictions at each device prefix in those units. For each dataset $g$, outer fold $f$, and model $m$, the radius is
+\[
+q_{gfm}=Q^{\mathrm{linear}}_{0.95}\!\left(
+\{|r_i-\overline{\widehat r}_i|:i\in\mathcal V_{gfm}\}\right),
+\]
+where $\mathcal V_{gfm}$ contains only that dataset's validation prefixes in the fold and $Q^{\mathrm{linear}}$ is the empirical quantile with linear interpolation. The fixed radius gives test bounds $[\max(0,\overline{\widehat r}_i-q_{gfm}),\overline{\widehat r}_i+q_{gfm}]$. Each fold's radius is applied before aggregating held-out results; radii are not averaged across folds. For true RUL values $r_i$ and interval bounds $\widehat{r}^{\,L}_i$ and $\widehat{r}^{\,U}_i$, prediction interval coverage probability (PICP) and mean prediction interval width (MPIW) are
+\begin{align}
+\mathrm{PICP}&=\frac{1}{N}\sum_{i=1}^{N}\mathbb{I}\left\{r_i\in[\widehat{r}^{\,L}_i,\widehat{r}^{\,U}_i]\right\},\\
+\mathrm{MPIW}&=\frac{1}{N}\sum_{i=1}^{N}(\widehat{r}^{\,U}_i-\widehat{r}^{\,L}_i),\\
+\mathrm{N\text{-}MPIW}&=\frac{1}{N}\sum_{i=1}^{N}\frac{\widehat{r}^{\,U}_i-\widehat{r}^{\,L}_i}{S^{\,\mathrm{train}}_{g(i),f(i)}}.
+\end{align}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{Validation-residual empirical uncertainty bands. P and D denote prefix-weighted and equal-device summaries. Widths are cycles for AC and normalised-RUL percentage points for public bearings.}
+\label{tab:interval_reliability}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Task & Prefixes & PICP (P) & MPIW (P) & N-MPIW (P) & PICP (D) & MPIW (D) & N-MPIW (D) \\
+\midrule
+ACAll & 658 & 0.929 & 972.26 & 1.053 & 0.928 & 972.42 & 1.053 \\
+ACSim & 338 & 0.962 & 953.20 & 1.018 & 0.961 & 953.62 & 1.020 \\
+ACCom & 320 & 0.894 & 992.39 & 1.089 & 0.894 & 992.39 & 1.089 \\
+IMS & 60 & 0.833 & 58.99 & 0.629 & 0.833 & 58.99 & 0.629 \\
+PRONOSTIA & 289 & 0.910 & 77.21 & 0.882 & 0.885 & 77.16 & 0.881 \\
+XJTU-SY & 134 & 0.933 & 63.72 & 1.204 & 0.936 & 56.23 & 1.004 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}\footnotesize ACSim and ACCom are retrospective subsets of ACAll test results. Both use the ACAll fold-specific radii.\end{flushleft}
+\end{table}
+
+Width is computed after clipping the lower bound. The reference scale \(S^{\,\mathrm{train}}_{g,f}\) is the median inner-training device lifetime for AC and the median inner-training bearing target at the first forecast prefix for public benchmarks. Device-equal summaries first average within each device. ACAll covers 0.929 of test prefixes and 0.928 under equal device weighting, with mean widths of 972.26 and 972.42 cycles. Across the three public benchmarks, prefix-weighted coverage ranges from 0.833 to 0.933 and equal-bearing coverage from 0.833 to 0.936. Equal-device coverage is 0.961 for ACSim and 0.894 for ACCom with the same ACAll radii. PRONOSTIA has the widest public bands on average (77.21 percentage points by prefix), while equal-bearing coverage is 0.885 (Supplementary Table~S23).
+
+Stages split retrospective life progress into thirds using endpoint divided by lifetime for AC and one minus normalised RUL divided by 100 for public bearings. On ACAll, equal-device coverage rises from 0.816 in the early stage to 1.000 in the late stage as mean width falls from 1094.78 to 847.33 cycles. On IMS, the middle stage has equal-bearing coverage of 0.667 and a width of 62.78 percentage points. Supplementary Tables~S22 and~S29 give the stage-specific coverage and widths, including the number of devices represented in each stage.
+
+The inner-validation devices support both checkpoint selection and radius estimation. These validation-residual empirical uncertainty bands describe held-out coverage and width under the current evaluation. The 0.95 quantile specifies the radius rule. Independent device-level calibration would require a separate set of devices. Supplementary Table~S18 gives the verified radii, and the Supplementary Calibration Audit documents the correction of historical pooling and checks consistency with the frozen point predictions.

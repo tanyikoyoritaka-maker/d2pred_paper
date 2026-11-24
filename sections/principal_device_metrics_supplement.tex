@@ -1,0 +1,113 @@
+\section*{Principal Device-Level Comparisons}
+Device metrics are averaged over registered seeds within each physical unit. The table reports D2Pred and the baseline selected independently for each task by aggregate device-equal RMSE. AC unit identifiers are anonymized; public bearing identifiers follow the benchmark naming. These are descriptive device-level values, with the inferential summaries reported in the main text and complete model records retained in the frozen result archive.
+\small
+\begin{longtable}{@{}llrrrlrrr@{}}
+\caption{Per-device metrics for D2Pred and each task's aggregate-RMSE-leading baseline. AC metrics are cycles; public metrics are normalised-RUL percentage points.}\label{tab:principal_device_metrics}\\
+\toprule Task & Unit & D2Pred RMSE & MAE & P90AE & Baseline & RMSE & MAE & P90AE \\
+\midrule\endfirsthead
+\caption[]{Per-device metrics for D2Pred and task-specific strongest baselines (continued).}\\
+\toprule Task & Unit & D2Pred RMSE & MAE & P90AE & Baseline & RMSE & MAE & P90AE \\
+\midrule\endhead
+ACAll & U10 & 99.54 & 88.63 & 141.29 & PM2FN & 91.27 & 77.06 & 147.10 \\
+ACAll & U12 & 122.11 & 109.72 & 170.27 & PM2FN & 117.38 & 90.45 & 197.38 \\
+ACAll & U13 & 179.86 & 152.65 & 273.77 & PM2FN & 214.34 & 188.67 & 309.19 \\
+ACAll & U14 & 166.80 & 140.42 & 244.47 & PM2FN & 272.17 & 239.02 & 337.49 \\
+ACAll & U15 & 233.80 & 182.16 & 406.19 & PM2FN & 217.36 & 157.19 & 411.87 \\
+ACAll & U16 & 194.72 & 170.12 & 309.89 & PM2FN & 107.64 & 96.03 & 151.79 \\
+ACAll & U17 & 361.05 & 282.70 & 653.66 & PM2FN & 469.35 & 435.55 & 700.07 \\
+ACAll & U18 & 204.79 & 187.28 & 285.84 & PM2FN & 302.23 & 270.81 & 411.65 \\
+ACAll & U19 & 468.98 & 284.46 & 905.57 & PM2FN & 639.21 & 455.19 & 1132.54 \\
+ACAll & U02 & 159.95 & 139.69 & 251.66 & PM2FN & 129.02 & 100.83 & 217.18 \\
+ACAll & U20 & 211.45 & 182.83 & 328.24 & PM2FN & 217.11 & 199.27 & 301.50 \\
+ACAll & U21 & 218.17 & 202.60 & 340.04 & PM2FN & 242.97 & 225.51 & 344.32 \\
+ACAll & U22 & 353.28 & 302.54 & 574.65 & PM2FN & 264.67 & 235.20 & 355.65 \\
+ACAll & U23 & 214.15 & 192.86 & 309.59 & PM2FN & 172.61 & 155.47 & 233.52 \\
+ACAll & U24 & 239.95 & 199.77 & 370.02 & PM2FN & 239.65 & 207.99 & 347.81 \\
+ACAll & U25 & 591.62 & 500.58 & 955.17 & PM2FN & 607.28 & 531.35 & 856.63 \\
+ACAll & U26 & 391.52 & 319.98 & 635.13 & PM2FN & 450.56 & 436.20 & 583.95 \\
+ACAll & U27 & 235.01 & 179.32 & 461.36 & PM2FN & 328.85 & 230.77 & 615.72 \\
+ACAll & U28 & 150.75 & 136.40 & 230.29 & PM2FN & 160.34 & 129.01 & 262.18 \\
+ACAll & U29 & 239.10 & 181.72 & 330.31 & PM2FN & 348.40 & 248.06 & 619.41 \\
+ACAll & U30 & 210.57 & 197.23 & 279.43 & PM2FN & 194.17 & 187.08 & 251.73 \\
+ACAll & U31 & 327.12 & 317.08 & 432.11 & PM2FN & 626.08 & 600.07 & 796.75 \\
+ACAll & U32 & 144.04 & 116.80 & 245.67 & PM2FN & 182.62 & 150.59 & 311.04 \\
+ACAll & U33 & 201.45 & 148.72 & 288.36 & PM2FN & 288.30 & 246.93 & 438.33 \\
+ACAll & U34 & 466.10 & 418.20 & 685.09 & PM2FN & 272.39 & 230.02 & 428.63 \\
+ACAll & U36 & 441.06 & 371.73 & 761.52 & PM2FN & 474.59 & 323.51 & 914.40 \\
+ACAll & U37 & 208.12 & 183.36 & 295.01 & PM2FN & 156.72 & 132.48 & 247.14 \\
+ACAll & U04 & 208.49 & 169.87 & 348.49 & PM2FN & 337.93 & 283.13 & 544.02 \\
+ACAll & U05 & 451.81 & 380.15 & 648.63 & PM2FN & 422.33 & 361.69 & 608.41 \\
+ACAll & U06 & 336.33 & 263.56 & 626.48 & PM2FN & 386.82 & 285.99 & 581.47 \\
+ACAll & U07 & 259.29 & 227.17 & 397.78 & PM2FN & 336.63 & 303.07 & 469.14 \\
+ACAll & U08 & 330.91 & 281.49 & 479.52 & PM2FN & 335.75 & 257.75 & 575.77 \\
+ACAll & U09 & 378.62 & 332.15 & 699.17 & PM2FN & 392.37 & 360.49 & 655.11 \\
+ACSim & U10 & 99.54 & 88.63 & 141.29 & PM2FN & 91.27 & 77.06 & 147.10 \\
+ACSim & U17 & 361.05 & 282.70 & 653.66 & PM2FN & 469.35 & 435.55 & 700.07 \\
+ACSim & U18 & 204.79 & 187.28 & 285.84 & PM2FN & 302.23 & 270.81 & 411.65 \\
+ACSim & U02 & 159.95 & 139.69 & 251.66 & PM2FN & 129.02 & 100.83 & 217.18 \\
+ACSim & U20 & 211.45 & 182.83 & 328.24 & PM2FN & 217.11 & 199.27 & 301.50 \\
+ACSim & U21 & 218.17 & 202.60 & 340.04 & PM2FN & 242.97 & 225.51 & 344.32 \\
+ACSim & U22 & 353.28 & 302.54 & 574.65 & PM2FN & 264.67 & 235.20 & 355.65 \\
+ACSim & U23 & 214.15 & 192.86 & 309.59 & PM2FN & 172.61 & 155.47 & 233.52 \\
+ACSim & U24 & 239.95 & 199.77 & 370.02 & PM2FN & 239.65 & 207.99 & 347.81 \\
+ACSim & U26 & 391.52 & 319.98 & 635.13 & PM2FN & 450.56 & 436.20 & 583.95 \\
+ACSim & U28 & 150.75 & 136.40 & 230.29 & PM2FN & 160.34 & 129.01 & 262.18 \\
+ACSim & U30 & 210.57 & 197.23 & 279.43 & PM2FN & 194.17 & 187.08 & 251.73 \\
+ACSim & U32 & 144.04 & 116.80 & 245.67 & PM2FN & 182.62 & 150.59 & 311.04 \\
+ACSim & U33 & 201.45 & 148.72 & 288.36 & PM2FN & 288.30 & 246.93 & 438.33 \\
+ACSim & U37 & 208.12 & 183.36 & 295.01 & PM2FN & 156.72 & 132.48 & 247.14 \\
+ACSim & U07 & 259.29 & 227.17 & 397.78 & PM2FN & 336.63 & 303.07 & 469.14 \\
+ACSim & U09 & 378.62 & 332.15 & 699.17 & PM2FN & 392.37 & 360.49 & 655.11 \\
+ACCom & U12 & 122.11 & 109.72 & 170.27 & TCN\_BiGRU & 124.88 & 103.20 & 202.02 \\
+ACCom & U13 & 179.86 & 152.65 & 273.77 & TCN\_BiGRU & 205.39 & 167.46 & 302.17 \\
+ACCom & U14 & 166.80 & 140.42 & 244.47 & TCN\_BiGRU & 279.10 & 244.63 & 416.83 \\
+ACCom & U15 & 233.80 & 182.16 & 406.19 & TCN\_BiGRU & 233.99 & 180.79 & 418.52 \\
+ACCom & U16 & 194.72 & 170.12 & 309.89 & TCN\_BiGRU & 194.51 & 164.58 & 313.81 \\
+ACCom & U19 & 468.98 & 284.46 & 905.57 & TCN\_BiGRU & 498.21 & 317.07 & 918.83 \\
+ACCom & U25 & 591.62 & 500.58 & 955.17 & TCN\_BiGRU & 582.30 & 491.76 & 931.68 \\
+ACCom & U27 & 235.01 & 179.32 & 461.36 & TCN\_BiGRU & 253.74 & 191.43 & 449.85 \\
+ACCom & U29 & 239.10 & 181.72 & 330.31 & TCN\_BiGRU & 280.61 & 216.67 & 366.92 \\
+ACCom & U31 & 327.12 & 317.08 & 432.11 & TCN\_BiGRU & 554.30 & 505.61 & 789.24 \\
+ACCom & U34 & 466.10 & 418.20 & 685.09 & TCN\_BiGRU & 476.66 & 426.63 & 688.54 \\
+ACCom & U36 & 441.06 & 371.73 & 761.52 & TCN\_BiGRU & 517.41 & 379.49 & 926.81 \\
+ACCom & U04 & 208.49 & 169.87 & 348.49 & TCN\_BiGRU & 289.88 & 218.78 & 550.25 \\
+ACCom & U05 & 451.81 & 380.15 & 648.63 & TCN\_BiGRU & 456.45 & 374.24 & 689.29 \\
+ACCom & U06 & 336.33 & 263.56 & 626.48 & TCN\_BiGRU & 427.77 & 335.98 & 700.99 \\
+ACCom & U08 & 330.91 & 281.49 & 479.52 & TCN\_BiGRU & 317.63 & 266.12 & 467.93 \\
+IMS & 1st\_test\_Bearing3 & 16.62 & 13.89 & 27.45 & TCN\_BiGRU & 28.17 & 22.92 & 48.50 \\
+IMS & 1st\_test\_Bearing4 & 20.29 & 16.22 & 34.85 & TCN\_BiGRU & 19.22 & 16.37 & 29.46 \\
+IMS & 2nd\_test\_Bearing1 & 31.47 & 25.67 & 51.30 & TCN\_BiGRU & 16.61 & 13.50 & 26.69 \\
+PRONOSTIA & Bearing1\_1 & 14.31 & 11.64 & 22.40 & DAG\_network & 11.16 & 9.47 & 15.99 \\
+PRONOSTIA & Bearing1\_2 & 22.07 & 19.16 & 33.78 & DAG\_network & 23.31 & 20.09 & 35.43 \\
+PRONOSTIA & Bearing1\_3 & 15.72 & 12.03 & 22.19 & DAG\_network & 16.69 & 15.00 & 22.71 \\
+PRONOSTIA & Bearing1\_5 & 20.27 & 17.79 & 30.05 & DAG\_network & 21.70 & 18.55 & 33.83 \\
+PRONOSTIA & Bearing1\_6 & 14.35 & 11.96 & 22.59 & DAG\_network & 24.72 & 20.74 & 37.45 \\
+PRONOSTIA & Bearing1\_7 & 19.31 & 17.03 & 27.83 & DAG\_network & 9.78 & 7.28 & 11.64 \\
+PRONOSTIA & Bearing2\_1 & 26.55 & 22.50 & 40.59 & DAG\_network & 22.18 & 19.51 & 33.22 \\
+PRONOSTIA & Bearing2\_2 & 23.32 & 20.16 & 36.85 & DAG\_network & 19.25 & 17.17 & 27.69 \\
+PRONOSTIA & Bearing2\_3 & 27.92 & 23.39 & 45.84 & DAG\_network & 19.25 & 16.20 & 27.66 \\
+PRONOSTIA & Bearing2\_4 & 23.61 & 19.43 & 39.73 & DAG\_network & 28.43 & 23.38 & 42.52 \\
+PRONOSTIA & Bearing2\_5 & 39.58 & 32.00 & 59.62 & DAG\_network & 13.18 & 10.15 & 16.60 \\
+PRONOSTIA & Bearing2\_6 & 22.16 & 17.58 & 40.63 & DAG\_network & 10.74 & 9.40 & 16.23 \\
+PRONOSTIA & Bearing2\_7 & 41.23 & 38.62 & 52.55 & DAG\_network & 31.66 & 29.19 & 42.66 \\
+PRONOSTIA & Bearing3\_1 & 33.51 & 27.00 & 54.68 & DAG\_network & 32.73 & 27.38 & 51.77 \\
+PRONOSTIA & Bearing3\_2 & 23.05 & 18.14 & 39.75 & DAG\_network & 24.63 & 19.55 & 40.69 \\
+PRONOSTIA & Bearing3\_3 & 19.03 & 16.29 & 28.90 & DAG\_network & 16.72 & 14.42 & 25.06 \\
+XJTU-SY & Bearing1\_1 & 13.04 & 11.65 & 18.45 & TCN\_BiGRU & 8.95 & 7.40 & 12.96 \\
+XJTU-SY & Bearing1\_2 & 8.82 & 8.44 & 10.54 & TCN\_BiGRU & 9.98 & 9.24 & 12.03 \\
+XJTU-SY & Bearing1\_3 & 18.82 & 17.90 & 22.35 & TCN\_BiGRU & 13.99 & 13.43 & 16.30 \\
+XJTU-SY & Bearing1\_4 & 26.80 & 23.16 & 37.17 & TCN\_BiGRU & 31.44 & 27.33 & 43.60 \\
+XJTU-SY & Bearing1\_5 & 17.12 & 16.81 & 19.62 & TCN\_BiGRU & 13.10 & 10.97 & 18.66 \\
+XJTU-SY & Bearing2\_1 & 22.15 & 18.68 & 35.50 & TCN\_BiGRU & 19.87 & 17.05 & 29.33 \\
+XJTU-SY & Bearing2\_2 & 8.88 & 8.72 & 9.96 & TCN\_BiGRU & 12.03 & 10.73 & 14.98 \\
+XJTU-SY & Bearing2\_3 & 12.98 & 10.57 & 20.56 & TCN\_BiGRU & 11.42 & 9.25 & 17.26 \\
+XJTU-SY & Bearing2\_4 & 15.87 & 15.58 & 18.25 & TCN\_BiGRU & 6.64 & 6.52 & 7.76 \\
+XJTU-SY & Bearing2\_5 & 14.60 & 12.74 & 21.19 & TCN\_BiGRU & 14.59 & 12.24 & 22.64 \\
+XJTU-SY & Bearing3\_1 & 26.21 & 20.23 & 47.23 & TCN\_BiGRU & 27.36 & 23.26 & 42.25 \\
+XJTU-SY & Bearing3\_2 & 21.07 & 17.17 & 34.84 & TCN\_BiGRU & 23.93 & 19.86 & 39.68 \\
+XJTU-SY & Bearing3\_3 & 18.39 & 16.07 & 25.99 & TCN\_BiGRU & 17.66 & 13.98 & 29.12 \\
+XJTU-SY & Bearing3\_4 & 22.84 & 19.73 & 35.82 & TCN\_BiGRU & 24.36 & 20.72 & 37.77 \\
+XJTU-SY & Bearing3\_5 & 19.36 & 15.85 & 29.71 & TCN\_BiGRU & 16.82 & 14.23 & 24.69 \\
+\bottomrule
+\end{longtable}
+\normalsize

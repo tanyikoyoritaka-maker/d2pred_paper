@@ -1,0 +1,86 @@
+
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+% ---------- Font and PDF text extraction ----------
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsfonts,amssymb}
+
+% Provide reliable Unicode character maps when text is copied from the PDF.
+\ifdefined\pdfgentounicode
+  \pdfgentounicode=1
+\fi
+
+% Encode interword spaces explicitly in the PDF text layer when supported.
+% This prevents some PDF viewers from copying a line as "Asacoretask...".
+\ifdefined\pdfinterwordspaceon
+  \pdfinterwordspaceon
+\fi
+
+% ---------- Mathematics and general formatting ----------
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{subfig}
+\usepackage{textcomp}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{multirow}
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xspace}
+
+% Allow TeX to distribute long technical paragraphs without pushing text
+% beyond the Elsevier text block.  This is intentionally a small emergency
+% stretch; equations, tables, and figures retain their natural dimensions.
+\setlength{\emergencystretch}{3em}
+\tolerance=1800
+
+\newcommand{\DtwoPred}{D\textsuperscript{2}Pred\xspace}
+
+
+\journal{Engineering Applications of Artificial Intelligence}
+\myfooterfont{\scriptsize\itshape}
+
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Causal Trend--Residual Decomposition with Adaptive Residual Tokens for Remaining Useful Life Estimation}
+
+\begin{abstract}
+In practice, equipment degradation combines gradual wear with abrupt shocks. We present \DtwoPred, a Decomposition-based Dual-channel Prediction framework for remaining useful life (RUL) estimation. Its physically inspired decomposition separates an observed degradation indicator (DI) prefix into a Daily Wear Component (DWC) and an Event Disturbance Component (EDC). Adaptive Event Partitioning (AEP) deterministically divides EDC into variable-length intervals and encodes them as ordered statistical event tokens. DWC-guided attention joins the wear and event channels for RUL regression. A single fold-specific estimator supplies both components and is frozen before predictor training. Using an authorised frozen DI, we evaluate operation-time RUL prediction on archived trajectories from 33 alternating-current contactors (ACAll). In this primary pooled task, \DtwoPred achieves device-equal RMSE, MAE and P90AE of 272.74, 228.60 and 435.29 cycles. Its RMSE is 9.99\% lower than the strongest baseline, PM2FN, with lower RMSE on 21 of 33 devices (Holm-adjusted \(p=0.0507\)). Grouping the pooled held-out predictions by final lifetime gives RMSE of 235.69 cycles for ACSim (short lifetime) and 312.12 cycles for ACCom (long lifetime). In external benchmark validation with independent fits under a common scalar-DI protocol, \DtwoPred{} ranks second, ninth and seventh in RMSE on IMS, PRONOSTIA and XJTU-SY, respectively. Ablation and sensitivity studies identify scope-dependent contributions from the decomposition, prediction channels and event-token settings.
+\end{abstract}
+
+\begin{keyword}
+Remaining useful life prediction \sep Complex degradation \sep Trajectory decomposition \sep Dual-channel learning \sep Event tokenisation
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/introduction}
+\input{sections/proposed_method}
+\input{sections/experiment}
+\input{sections/conclusion}
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+The frozen experimental archives contain code, public-dataset preprocessing scripts, configurations, device-wise folds, seeds, predictions, statistical analyses, checksums and figure-generation scripts. The source package includes companion tables, fold assignments and figure data. Anonymous repository access is pending.
+
+The industrial AC-contactor experiments start from the authorised anonymised DI. The frozen experimental archive records the DI-level trajectories, anonymised unit identifiers, split manifests, prefix indices, configurations and prediction outputs. Raw voltage and current waveforms and patent-sensitive Raw-to-DI construction rules are restricted. The public bearing experiments use their respective public data and recorded preprocessing procedures.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work, the authors used generative AI tools to assist with language polishing and manuscript formatting. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{ref}
+
+\end{document}

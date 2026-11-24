@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\caption{Nested joint sensitivity of AEP. Each outer fold tests only the pair selected by inner-validation device RMSE. ACSim and ACCom group these same selected-setting test predictions by final lifetime. Errors are in cycles.}
+\label{tab:aep_factorial_results}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+Task & Fold & \(K_{cp}\) & \(K\) & Val. RMSE & Test devices & Test RMSE & Test MAE & Test P90AE \\
+\midrule
+ACAll & 0 & 15 & 12 & 268.44 & 11 & 275.31 & 237.21 & 420.14 \\
+ACAll & 1 & 15 & 8 & 237.75 & 11 & 275.86 & 226.91 & 442.50 \\
+ACAll & 2 & 8 & 12 & 260.41 & 11 & 339.20 & 285.49 & 526.24 \\
+ACAll & pooled & -- & -- & -- & 33 & 296.79 & 249.87 & 462.96 \\
+ACSim & stratum & -- & -- & -- & 17 & 270.48 & 231.54 & 414.27 \\
+ACCom & stratum & -- & -- & -- & 16 & 324.75 & 269.35 & 514.70 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,30 @@
+\section*{Track A: Local Baseline Configuration and Comparison Scope}
+
+Track A is a controlled comparison of downstream RUL architectures under a common scalar-DI representation. All ten baselines are implemented locally in \path{d2pred_code_store/src/models/benchmark/__init__.py}. Nine are classified as Local architecture-level reproduction; KGHM is classified as Local scalar-DI surrogate. Table~\ref{tab:baseline_provenance} gives the references and implementation sources. The following settings describe the executed local interfaces and architectures.
+
+Every baseline receives a standardised 128-point scalar DI prefix. Its external tensor has shape \(B\times128\); singleton channel/feature axes are inserted inside each module. Each sequence is interpolated from the complete observed prefix, without temporal padding. Output heads use sigmoid followed by inversion with the shared inner-training target scale. Each constructor specifies a single fixed configuration. Three folds and three seeds give nine predictor fits per architecture and task; epoch selection uses inner-validation loss. No architecture grid is evaluated in the formal runner. The historical origin of the fixed defaults and earlier search ranges remains undocumented.
+
+\begin{longtable}{p{0.19\textwidth}p{0.63\textwidth}r}
+\caption{Fixed local Track A baseline settings and saved predictor parameter counts.}\\
+\toprule
+Local comparator & Constructor settings and adaptation & Parameters \\
+\midrule
+\endhead
+CNN & Conv1D channels 1--32--64, kernels 5 and 3, ReLU, global-average pooling, linear output head. & 6465 \\
+DAG\_network & Parallel two-convolution CNN (32/64 channels) and two-layer scalar-input LSTM (hidden 64, dropout 0.1); 128-to-64 fusion MLP, dropout 0.1. & 65153 \\
+PM2FN & Local kernels 3/3; global kernels 9/5 with dilation 2/4; channels 32/64 per branch; 128-to-64 fusion MLP, dropout 0.1. & 25281 \\
+Transformer & Scalar-to-64 projection; sinusoidal positions; two encoder layers, four heads, feed-forward width 128, dropout 0.1, pre-norm; learned attention pooling. Encoder-only local comparator; no TCNN branch. & 67330 \\
+TCN\_BiGRU & Scalar-to-32 convolution; three residual blocks with dilations 1/2/4 and batch normalisation; BiGRU with 32 units per direction; final-state head. No separate multisensor-fusion or attention module. & 31681 \\
+KGHM & Local scalar-DI surrogate: level and first-difference nodes, 32-dimensional node/graph maps, within-prefix correlation adjacency and softmax, BiGRU with 48 units per direction. & 34049 \\
+ATCN & Scalar-to-64 convolution; three residual temporal blocks with dilations 1/2/4 and batch normalisation; learned temporal attention pooling. & 74882 \\
+MDFA & Scalar-to-32 convolution; four 32-channel branches at dilations 1/2/4/8; 128-to-32-to-128 channel gate and temporal attention pooling. & 21154 \\
+SBi-Transformer & Scalar-to-64 projection and sinusoidal positions; two four-head sparse-attention blocks, local radii 8/4 and global landmark stride 16; feed-forward width 128; BiLSTM 48 per direction; temporal attention pooling. & 115650 \\
+Attn-ResDSCNN & Scalar-input gate with 16 intermediate channels averaged into one weight; scalar-to-64 stem, kernel 5; depthwise-separable residual blocks at dilations 1/2/4 with batch normalisation; average pooling. & 14113 \\
+\bottomrule
+\end{longtable}
+
+Adam, batch size 8, seeds 17/42/73, gradient norm clipping at 5, and a 50-epoch maximum are shared. The learning rate is 0.001 for epochs 1--25 and 0.0005 thereafter. Validation scores average minibatch MSE values with equal batch weight; improvement requires more than \(10^{-8}\), and patience eight applies after epoch 25. D2Pred instead includes its two 0.1-weighted auxiliary MSE terms in the predictor objective, a separate Stage 1 trend fit, and a Softplus output. Its derived trend and residual sequences have length 128; its residual tokens have shape \(16\times12\) with a binary mask. These architecture-specific operations use the same supplied DI history but differ in representation, capacity, objective, and total computation.
+
+The reported main comparison uses 99 archived predictor runs per fitted task for ACAll, IMS, PRONOSTIA and XJTU-SY. Across models in each task, validation and test records match by device, prefix, label and target scale. Fold roles are disjoint, each device is held out once and scaling uses inner-training devices. ACSim and ACCom group predictions from the 99 ACAll runs.
+
+The comparison scope is the specified local architectures under the common DI input. Original native-input benchmark equivalence is not established; Track B remains future work. The historical AC runner/decomposition source hashes remain unmatched, while current-source tracing and the stored metadata support the stated inputs and partitions. Historical original-default selection cannot be reconstructed from the registered fits. Detailed per-run evidence is in \path{generated/track_a_fairness_20261116/} and the accompanying Track A audit reports.

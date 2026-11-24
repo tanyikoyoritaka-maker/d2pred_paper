@@ -1,0 +1,127 @@
+\section{Reproducibility Details}
+\label{app:reproducibility}
+
+This appendix summarises implementation details needed to reproduce or audit the experiments. The paper presents \DtwoPred as a decomposed dual-channel architecture with Adaptive Event Partitioning (AEP) and attention-guided feature fusion.
+
+\subsection{Software and Training}
+The experiments use CentOS 7 (Linux kernel 3.10), Python 3.11.15, NumPy 1.26.4, PyTorch 2.6.0+\texttt{cu124}, CUDA 12.4, and an NVIDIA RTX 2080 Ti. D2Pred's Stage~1 uses Adam with constant learning rate 0.001, batch size 16, seed 42, and 50 epochs. All Track~A predictors use Adam with initial learning rate 0.001, batch size 8, seeds 17, 42, and 73, and a maximum of 50 epochs in Stage~2. The Stage~1 checkpoint is selected by inner-validation trend loss and frozen before the fold cache is generated. The cache pairs the DWC produced by that checkpoint with tokens from its corresponding EDC for each prefix. The Stage~2 checkpoint is selected by inner-validation predictor loss. The Stage~2 learning rate is reduced to \(5\times10^{-4}\) after epoch 25, with patience eight thereafter. Baselines optimise RUL MSE. The full D2Pred model updates only predictor parameters using \(\mathcal{L}_{\mathrm{pred}}=\mathcal{L}_{\mathrm{RUL}}+0.1\mathcal{L}_{\mathrm{gradual}}+0.1\mathcal{L}_{\mathrm{residual}}\). Prediction-level outputs and bootstrap intervals are retained with the reported results. AC paired RMSE tests and device-level difference vectors are recomputed from the frozen strict-v1 metrics by \texttt{scripts/audit\_device\_level\_statistical\_results.py} and stored in the separate audit directory; the archived strict-v1 paired-test CSVs are empty.
+
+The historical lockfile and current reproducibility requirements pin \texttt{statsmodels==0.14.4}; the current audit environment has that version installed. The exact statsmodels version used in the original experimental runs was not recorded in the available environment archive. Its called role is Rolling-prefix STL candidate generation before prediction. Calibration from frozen predictions uses NumPy/pandas and is independent of that library.
+
+\subsection{Model Hyperparameters}
+The \DtwoPred predictor uses a gradual-trend unidirectional LSTM encoder with scalar input and hidden dimension 64. The residual branch maps each 12-dimensional statistical token through \(\mathrm{Linear}(12,64)\)-ReLU-\(\mathrm{Linear}(64,64)\), then passes the padded sequence through three masked self-attention blocks. DWC-guided query/key/value attention performs the trainable feature fusion. The regression head uses a 64-dimensional hidden layer, ReLU, dropout 0.15, and final Softplus output. The trend estimator is fitted separately in Stage~1, frozen, and excluded from the Stage~2 optimizer; the predictor objective is \(\mathcal{L}_{\mathrm{RUL}}+0.1\mathcal{L}_{\mathrm{gradual}}+0.1\mathcal{L}_{\mathrm{residual}}\).
+
+The EDC branch uses Adaptive Event Partitioning to construct statistical tokens from each observed residual prefix. The experiment-specific partition coefficients, token budget, and token dimension are listed in Table~\ref{tab:aep_parameter_settings}. Each valid token contains the relative start, relative end, relative length, mean, standard deviation, minimum, maximum, slope, energy, area, absolute residual energy, and pre/post jump of the corresponding segment. The tokenisation path uses prefix sums of squared errors for change-point proposals, median absolute deviation (MAD) noise estimation, statistical token construction, token padding, and learned aggregation before attention-guided feature fusion. If more tokens than the budget \(K\) are generated, the most recent tokens are kept; shorter token lists are zero-padded and marked by the binary mask.
+
+\subsubsection{Deterministic Adaptive Event Partitioning}
+\label{app:arp_determinism}
+
+Algorithm~\ref{alg:arp_residual_token} gives the complete called rule. The pending collection is a LIFO stack initialised with the half-open interval \([0,n)\). Each popped interval is tested for admissible splits on the ascending grid with step \(\max(1,\lfloor(n_I-2m+1)/128\rfloor)\). The maximum tuple \((G,p)\) selects the largest split index on an exact gain tie. Accepted left then right children are appended to the stack, so processing visits the right child first. A split is accepted only for \(G>\theta\), and processing stops at \(K_{cp}\) accepted splits or an empty stack. The stack insertion order specifies priority for every pending interval. The heuristic threshold applies to the computed gain for constant and nearly constant intervals as well as other intervals. For a pending interval \([a,b)\), its cost \(C(a,b)\) is the within-interval sum of squared errors clipped at zero after evaluation from float64 prefix sums. A candidate split at \(p\) has gain \(G(a,b,p)=C(a,b)-C(a,p)-C(p,b)\).
+
+For a final segment \([a,b)\), let \(L=b-a\), \(x=e_{a:b}\), and local times \(r=0,\ldots,L-1\). In order, the token fields are
+\[
+\left[
+\frac{a}{n},\frac{b}{n},\frac{L}{n},\bar{x},s_x,\min(x),\max(x),
+\beta_1,\frac{1}{L}\sum_{r=0}^{L-1}x_r^2,
+\frac{\operatorname{trapz}(x)}{L},
+\frac{1}{L}\sum_{r=0}^{L-1}|x_r-\widehat{x}_r|,
+J
+\right].
+\]
+Here \(s_x\) is population standard deviation; \(\beta_1\) is the OLS slope of \(x_r\) against local time, set to zero for a singleton; and \(\widehat{x}\) is the fitted OLS line. The pre/post-jump descriptor \(J\) is the mean of the segment's first \(\min(5,L)\) values minus the mean of the preceding slice \(e_{\max(0,a-\min(5,a)):a}\), or zero when the preceding slice is empty. The post-boundary slice ends no later than \(b\). The preceding slice uses the observed prefix and can cross an earlier split. Rows are emitted as float32 in chronological segment order before final-K truncation and right padding.
+
+\subsection{Baseline Provenance and Adaptation}
+\label{app:baseline_provenance}
+
+Table~\ref{tab:baseline_provenance} records every Track~A comparator. LR means \emph{Local architecture-level reproduction}, implemented or adapted locally from architectural descriptions; LS means \emph{Local scalar-DI surrogate}, a replacement under the common univariate input. An \emph{Official implementation} would require author-provided code; none of the ten comparator implementations has that provenance here. The dispatch module is \path{d2pred_code_store/src/models/benchmark/__init__.py}, called by \path{run_ac_nested_gru_rerun.py::make_model}; \texttt{forward\_model} supplies only \texttt{inputs["di"]} to every comparator. Parameter counts below are stored predictor counts, identical across the 594 registered runs for each model; D2Pred's separately frozen trend estimator is excluded from its Stage~2 count.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Track~A local implementation provenance, scalar-DI adaptation, and predictor parameter counts.}
+\label{tab:baseline_provenance}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Method & Reference & Source & Called local structure on scalar DI & Parameters \\
+\midrule
+CNN & \citep{cite61} & LR & Two 1D convolutions, average pooling & 6465 \\
+DAG\_network & \citep{cite64} & LR & Parallel CNN/LSTM, concatenation and MLP & 65153 \\
+PM2FN & \citep{cite66} & LR & Local and dilated convolution branches & 25281 \\
+Transformer & \citep{cite67} & LR & Encoder-only; positions and attention pooling & 67330 \\
+TCN\_BiGRU & \citep{cite68} & LR & Residual dilated convolutions, BiGRU & 31681 \\
+KGHM & \citep{cite69} & LS & DI level/difference correlation graph, BiGRU & 34049 \\
+ATCN & \citep{cite70} & LR & Residual dilated convolutions, temporal pooling & 74882 \\
+MDFA & \citep{xiao2025mdfa} & LR & Four dilated branches, channel/time weighting & 21154 \\
+SBi-Transformer & \citep{ren2026sbitransformer} & LR & Fixed sparse attention, BiLSTM, pooling & 115650 \\
+Attn-ResDSCNN & \citep{lan2026attnresdscnn} & LR & Input gate, residual depthwise convolutions & 14113 \\
+\DtwoPred & This work & Local & Frozen-DI decomposition and dual-channel predictor & 164419 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Every baseline receives the same standardised \(128\times1\) DI prefix per sample. Class names are CNN, DAGNetwork, PM2FN, TransformerModel, TCNBiGRU, KGHM, ATCN, MDFA, SBiTransformer, and AttnResDSCNN. KGHM constructs DI level/difference nodes, computes their within-prefix correlation for each sample, applies row-wise softmax to form adjacency, embeds each node in 32 dimensions, and uses a 48-unit-per-direction GRU. Its original sensor-relation flow charts, embeddings, clustering, and native multivariate inputs are not executed by this class. The Transformer row is a generic encoder-only local comparator associated with the cited TCNN--Transformer paper; the code does not implement that paper's TCNN branch. The local TCNBiGRU class contains no separate attention or multisensor-fusion module. Supplementary Material records the complete fixed local constructor settings.
+
+For each architecture the formal runner evaluates one fixed constructor configuration, three seeds, and three device folds: nine predictor fits per task. It performs validation-based epoch selection, not an architecture-specific grid search. Baseline MSE and D2Pred's auxiliary-augmented MSE use the same normalised targets; the validation score is the arithmetic mean of batch losses, with the last partial batch receiving equal batch weight. Architectures use Adam's default remaining options (no weight decay), gradient norm clipping at 5, maximum 50 epochs, and the schedule in Section~\ref{sec:baseline_comparison_protocol}. Model sizes and D2Pred's separate 50-epoch Stage~1 are not equal-compute controls. Historical architecture-search ranges, counts outside the registered runs, and original default-selection rationales are not established. Validation checkpointing and output inversion use no outer-test labels; retrospective endpoint selection and public normalised-RUL labels use completed records only to define the offline evaluation.
+
+The source and archive audit checks device-role disjointness, identical endpoint/label/scale keys across comparators, shared fold normalisation, all 594 saved training logs, and the 198 main point-metric cells. All cached DI sequences are finite and length 128; the called baseline input path has no imputation, padding, or mask transformation. D2Pred alone uses its derived \(16\times12\) token tensor and binary mask; its selected exact variant has no age-feature projection. These findings support a controlled comparison of downstream RUL architectures under a common scalar-DI representation. Original-paper benchmark equivalence has not been established for any of the local comparators.
+
+Public source protocols link the executed predictor trainer to the archived source snapshot, and the current benchmark module matches that snapshot byte-for-byte. The historical AC runner and decomposition hashes remain unmatched, as documented in Supplementary Calibration Audit. Accordingly, current-source call tracing and consistent archived inputs/results support the stated protocol, while exact original AC execution-source identity remains unverified. No native-input experiments or official-code reproductions were added; Track~B remains a separate future evaluation.
+
+\subsection{Dataset Protocols}
+The companion file \path{device_fold_assignments.json} in the experimental protocol directory lists the training, validation and outer-test devices for each fold and task. The source package manifest records the archive inputs and SHA-256 values.
+ACAll is the primary industrial task and contains all 33 eligible AC contactors. ACSim (17 devices with final observed lifetime below 1000 cycles) and ACCom (16 devices with lifetime at least 1000 cycles) are the two retrospective lifetime strata of the same ACAll hold-out predictions. IMS, XJTU-SY, and PRONOSTIA/IEEE PHM 2012 are used as public bearing benchmarks.
+
+The active public comparison is release \texttt{public\_release\_v2\_20261112} in the codestore. Its release-level \path{metrics/summary.csv} and \path{statistics/} outputs combine the selected IMS and XJTU-SY strict runs with the PRONOSTIA condition-feature rerun. The run index identifies each of the 297 selected predictor checkpoints by dataset, fold, seed, and source run. The archived launch sources and fold-specific preprocessing manifests preserve the executed protocol.
+
+The initial AC cohort contains 38 AC-contactor devices. Devices 1, 3, 11, 35, and 38 are excluded under the established data-screening protocol, leaving 33 eligible trajectories. ACAll is the primary pooled evaluation. The frozen retrospective grouping rule assigns every eligible device with \(L_u<1000\) to ACSim and every device with \(L_u\ge1000\) to ACCom, yielding 17 and 16 devices. Final-lifetime labels balance the frozen folds and group completed predictions. Models use DI-derived inputs. ACAll uses three nested physical-device folds and seeds 17, 42, and 73. All prefixes from a device remain in one partition, prefixes start at cycle 30 with stride 20, the final endpoint is included, and at most 20 prefixes are retained per device. Endpoint inclusion and the at-most-20-prefix subsampling use the completed record length for offline evaluation; they are not an online query-time policy. For any selected endpoint, decomposition is recomputed from its observed prefix. The target is \(RUL=T_u-\tau\), with target scaling fitted from inner-training devices only.
+
+Public datasets use the three device-wise folds defined by the frozen benchmark protocol. XJTU-SY contains 15 bearings, with 8/2/5 train/validation/test devices in each fold. PRONOSTIA contains 16 eligible bearings, with partitions of 8/2/6, 9/2/5 and 9/2/5; each eligible bearing appears in exactly one outer-test fold. The omitted \texttt{Bearing1\_4} trajectory lacks the complete endpoint required by the registered run-to-failure protocol. IMS uses three folds: train Bearing~3 from test~1, validate Bearing~1 from test~2 and test Bearing~4 from test~1; interchange test~1 Bearings~3 and~4 in the second fold; and train/validate on those two bearings before testing test~2 Bearing~1 in the third. Each vibration file is one acquisition step, and prefixes from a bearing remain in one partition. Each public benchmark uses dataset-specific preprocessing, trend estimation and predictor training. Evaluations share the architecture and training configuration, with fitted parameters estimated within each dataset and outer fold.
+
+\subsection{DI and Decomposition}
+For AC, the strict-v1 runner reads the authorised scalar input from \texttt{data/DI/DI\_df.csv} and maps its \texttt{HI} column to \texttt{DI}. The upstream development cohort is independent of the original 38-device AC dataset; historical Spearman screening used that cohort's RUL, DTW assessment used its data, and PCA and normalisation parameters came from it. The research team confirms the mapping was frozen before D2Pred and the 33 eligible devices receive the fixed transformation. The date relative to cohort assembly and the use of complete historical trajectories for feature selection or validation are unspecified. Table~\ref{tab:ac_di_protocol} lists the evidence and disclosure boundaries. The historical \texttt{HI:trend\_residual} field also derives from the independent cohort according to the research team. Its correspondence to the runner's \texttt{HI} input is unverified. Prefix-causality applies to downstream D2Pred operations from the supplied scalar DI. Within each outer fold, a separate trend estimator is fitted on inner-training devices and selected on inner validation. After selection it is frozen and applied to each observed prefix to generate DWC; EDC is computed as \(DI-DWC\) from that same output, and residual tokens are generated from EDC. The Stage~1 checkpoint, source records, fold manifest, and cache provenance are recorded in the reproducibility package. The Wiener mean and Rolling-prefix STL candidates are defined in \ref{app:wiener_stl_details} and Algorithm~\ref{alg:prefix_candidates}.
+
+For IMS, XJTU-SY, and PRONOSTIA, raw vibration data are converted to DI using training-unit Spearman feature ranking, top-feature selection, training-fitted scaling, PCA with two components, use of the first principal component \(z_1\), direction correction so larger DI means more severe degradation, and DI standardisation. PRONOSTIA uses 14 training-ranked horizontal/vertical vibration features plus operating speed and radial load before training-fitted scaling and PCA. The three conditions are 1800 rpm/4000 N, 1650 rpm/4200 N, and 1500 rpm/5000 N. Each public outer fold uses its own selected and frozen trend estimator to generate DWC and EDC.
+
+\subsection{Metrics and Reporting}
+The prespecified reporting metrics are RMSE, MAE, and P90AE. AC metrics are reported in physical operation cycles; public-bearing metrics are reported in normalised-RUL percentage points. Results are aggregated at device level across outer folds and seeds. Within each dataset, outer fold and model, saved predictions are ensembled across seeds. The radius is the empirical 0.95 quantile of validation-ensemble absolute errors. Validation devices also support checkpoint selection. Held-out prefixes supply the observed coverage and clipped widths, reported as PICP, MPIW and N-MPIW in Section~\ref{sec:interval_reliability}. The ACAll radii are applied before the predictions are grouped by lifetime for Table~\ref{tab:acall_posthoc_strata} and the stratum reliability summaries.
+
+The release supplies public preprocessing and training implementations, and supports AC reruns from the authorised DI level. Split identifiers, prefix indices, configurations, seeds, checkpoints, prediction outputs, analyses, and checksum manifests support frozen-result auditing. Two historical AC source-file hashes remain unmatched, so exact historical execution-source equivalence is unverified; the matching Stage~1 trainer, stored settings, and numerical interval checks are documented separately in Supplementary Calibration Audit.
+
+The canonical public interval reconstruction uses the dataset-keyed postprocessor from the public release dated 12 November 2026. It uses the key \texttt{(group, outer\_fold, model)} and stores a separate radius for each key. The older mixed-public helper omits \texttt{group}; its pooled interval outputs are retained only as historical evidence. The read-only audit script independently reconstructs radii and clipped intervals from frozen validation/test predictions, including training-reference scales and prefix-weighted, device-equal, and stage-specific statistics.
+
+\subsection{Computational Cost}
+\label{app:computational_cost}
+Table~\ref{tab:computational_cost} separates Stage~1 trend fitting, prefix decomposition, EDC construction, Adaptive Event Partitioning, Stage~2 predictor training, and predictor-only inference. Measurements were collected on the NVIDIA RTX 2080 Ti using Python 3.11.15, PyTorch 2.6.0+\texttt{cu124}, and CUDA 12.4. Stage~1 and prefix preprocessing use the matching frozen fold checkpoints; predictor inference excludes decomposition and tokenisation.
+
+The separate component measurements below use batch size eight for AC predictor-only inference. Table~\ref{tab:acall_online_runtime} reports synchronised single-prefix wall time for the full DI-to-RUL path. The historical 71.693~ms preprocessing and 4.805~ms predictor-only means came from an earlier batch-one benchmark with a different predictor and prefix sample. The single-prefix measurement in the current evaluation uses the strict two-stage ACAll checkpoints.
+
+Stage~1 timing replays use the registered fold partitions and are excluded from prediction generation. Prefix decomposition and tokenisation use the frozen fold-specific trend checkpoints recorded in prediction-cache provenance. Stage~2 memory replay is isolated from formal prediction checkpoints.
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Computational cost of \DtwoPred on the primary ACAll task.}
+\label{tab:computational_cost}
+\begin{tabular}{lr}
+\toprule
+Measurement & ACAll \\
+\midrule
+Stage~1 trend fit (s/fold) & 95.0 \\
+Trend decomposition (ms/prefix) & 188.9 \\
+Residual subtraction within decomposition (ms/prefix) & 0.0064 \\
+Residual partitioning (ms/prefix) & 3.34 \\
+Stage~2 predictor training (s/fold/seed) & 52.21 \\
+Predictor-only inference, batch 8 (ms/prefix) & 0.455 \\
+Stage~2 peak allocated memory (MiB) & 35.5 \\
+Trainable predictor parameters & 164419 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\input{sections/strict_v1_public_cost_table}
+
+Public-benchmark costs were measured on the same RTX 2080 Ti in isolated replays of the archived training functions, using all three folds and predictor seeds 17, 42, and 73 for each of the eleven models. Stage~1 uses seed 42 and 50 epochs; its candidate preparation and fitting times are recorded separately. Stage~2 uses the original frozen decomposition caches, batch size 8, and the registered validation selection and early-stopping rules. Table~\ref{tab:public_computational_cost} distinguishes original Stage~2 times from replay times. Peak memory is the maximum PyTorch allocated memory during fitting, measured before final prediction; reserved-memory measurements are provided with the reproducibility data. Predictor-only latency uses the original selected checkpoints, batch size 1, twenty warmup forwards, and three timed repetitions of every held-out prefix, with CUDA synchronization and GPU-resident inputs. It excludes preprocessing and host-to-device transfers. Native-prefix decomposition and residual-partitioning costs cover all 1,449 training, validation, and test prefixes. Residual subtraction is a component of decomposition and is not added again to the total. Replay checkpoints are retained as measurement artefacts; performance tables continue to use the original selected predictions.
+
+Supplementary Tables~S31--S32 report original and replay predictor training times, parameter counts, peak allocated/reserved memory, and inference latency for all 33 dataset--model combinations. Each latency summary gives equal weight to the nine fold/seed runs; its P50 and P95 entries average the corresponding within-run percentiles. The cost package records 315 completed jobs and 47,817 timed inference repetitions, with per-job source records and replay artifacts in \texttt{public\_cost\_replay\_v1\_20261112}.
+
+\input{sections/wiener_stl_details}

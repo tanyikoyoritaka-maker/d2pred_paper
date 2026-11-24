@@ -1,0 +1,25 @@
+\section*{ACAll Error Tolerance at Specified Lead Times}
+\label{app:acall_error_tolerance_lead}
+
+We compared \DtwoPred{} and PM2FN on the same pooled ACAll outer-test endpoints. For a minimum lead of $h$ cycles and an absolute error tolerance of $b$ cycles, a device is eligible if it has a sampled endpoint with true RUL of at least $h$. An eligible device counts once if any such endpoint has absolute error at most $b$, using predictions averaged over the three seeds. The percentage gives each eligible device equal weight. At $h=400$, 31 of the 33 pooled devices have a qualifying endpoint for assessing lead, irrespective of prediction error.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Fraction of eligible ACAll devices meeting an absolute error tolerance at least once at the specified minimum lead. Both thresholds are in cycles.}
+\label{tab:acall_error_tolerance_lead}
+\begin{tabular}{@{}rrrcc@{}}
+\toprule
+Minimum lead & Error tolerance & Eligible devices & \DtwoPred & PM2FN \\
+\midrule
+200 & 100 & 33 & 29/33 (87.9\%) & 26/33 (78.8\%) \\
+200 & 200 & 33 & 32/33 (97.0\%) & 29/33 (87.9\%) \\
+200 & 300 & 33 & 32/33 (97.0\%) & 33/33 (100.0\%) \\
+400 & 100 & 31 & 24/31 (77.4\%) & 20/31 (64.5\%) \\
+400 & 200 & 31 & 28/31 (90.3\%) & 26/31 (83.9\%) \\
+400 & 300 & 31 & 29/31 (93.5\%) & 29/31 (93.5\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The error tolerances (100, 200 and 300 cycles) and minimum leads (200 and 400 cycles) are exploratory choices for this retrospective analysis. A qualifying prediction can be followed by predictions outside the tolerance. The fractions therefore quantify the availability of a sampled prediction within tolerance at the specified lead.

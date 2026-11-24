@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\caption{Information and fitting rules for \DtwoPred from the supplied AC DI onward and for public-benchmark preprocessing}
+\label{tab:leakage_control}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}p{0.35\textwidth}X@{}}
+\toprule
+Stage & Information used at prediction cycle \(\tau\) & Leakage-control rule \\
+\midrule
+AC DI input & Observed prefix of the supplied scalar DI & The downstream runner reads the fixed DI described in Section~\ref{sec:ac_di}. \\
+Public benchmark DI preprocessing & Training-unit data only & Learned feature selection, scaling, and projection are fitted before validation/test inference and frozen for held-out units. \\
+Wiener trend & Healthy-stage prefix \(d_{1:\min(N_h,\tau)}\) & Parameters are estimated from the available prefix and extrapolated only to \(\tau\). \\
+STL trend & Current prefix \(d_{1:\tau}\) & STL is recomputed for the observed prefix. \\
+Trend-fusion DWC & \(h_{1:\tau}\), \(T_{1:\tau}^{(\tau)}\), mask and reliability & Fit on inner-training prefixes, select on inner validation and freeze before predictor training. \\
+EDC and AEP & Residual prefix \(e_{1:\tau}\) & Subtract the same frozen DWC from the DI prefix and tokenise the resulting EDC. \\
+RUL target & Endpoint cycle \(T_u\) during training & \(T_u\) defines the target; scaling is fitted on inner-training devices. \\
+\bottomrule
+\end{tabularx}
+\end{table}
