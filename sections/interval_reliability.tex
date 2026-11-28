@@ -23,19 +23,17 @@ where $\mathcal V_{gfm}$ contains only that dataset's validation prefixes in the
 \toprule
 Task & Prefixes & PICP (P) & MPIW (P) & N-MPIW (P) & PICP (D) & MPIW (D) & N-MPIW (D) \\
 \midrule
-ACAll & 658 & 0.929 & 972.26 & 1.053 & 0.928 & 972.42 & 1.053 \\
-ACSim & 338 & 0.962 & 953.20 & 1.018 & 0.961 & 953.62 & 1.020 \\
-ACCom & 320 & 0.894 & 992.39 & 1.089 & 0.894 & 992.39 & 1.089 \\
+\input{sections/industrial_interval_rows}
 IMS & 60 & 0.833 & 58.99 & 0.629 & 0.833 & 58.99 & 0.629 \\
 PRONOSTIA & 289 & 0.910 & 77.21 & 0.882 & 0.885 & 77.16 & 0.881 \\
 XJTU-SY & 134 & 0.933 & 63.72 & 1.204 & 0.936 & 56.23 & 1.004 \\
 \bottomrule
 \end{tabular}
-\begin{flushleft}\footnotesize ACSim and ACCom are retrospective subsets of ACAll test results. Both use the ACAll fold-specific radii.\end{flushleft}
+\begin{flushleft}\footnotesize Each industrial evaluation uses its own fold-specific validation radii.\end{flushleft}
 \end{table}
 
-Width is computed after clipping the lower bound. The reference scale \(S^{\,\mathrm{train}}_{g,f}\) is the median inner-training device lifetime for AC and the median inner-training bearing target at the first forecast prefix for public benchmarks. Device-equal summaries first average within each device. ACAll covers 0.929 of test prefixes and 0.928 under equal device weighting, with mean widths of 972.26 and 972.42 cycles. Across the three public benchmarks, prefix-weighted coverage ranges from 0.833 to 0.933 and equal-bearing coverage from 0.833 to 0.936. Equal-device coverage is 0.961 for ACSim and 0.894 for ACCom with the same ACAll radii. PRONOSTIA has the widest public bands on average (77.21 percentage points by prefix), while equal-bearing coverage is 0.885 (Supplementary Table~S23).
+Width is computed after clipping the lower bound. The reference scale \(S^{\,\mathrm{train}}_{g,f}\) is the median inner-training device lifetime for AC and the median inner-training bearing target at the first forecast prefix for public benchmarks. Device-equal summaries first average within each device. Equal-device coverage is 0.790 on ACSim, 0.928 on ACAll and 0.919 on ACCom. PRONOSTIA has the widest public bands on average (77.21 percentage points by prefix), while equal-bearing coverage is 0.885 (Supplementary Table~S23).
 
-Stages split retrospective life progress into thirds using endpoint divided by lifetime for AC and one minus normalised RUL divided by 100 for public bearings. On ACAll, equal-device coverage rises from 0.816 in the early stage to 1.000 in the late stage as mean width falls from 1094.78 to 847.33 cycles. On IMS, the middle stage has equal-bearing coverage of 0.667 and a width of 62.78 percentage points. Supplementary Tables~S22 and~S29 give the stage-specific coverage and widths, including the number of devices represented in each stage.
+Stages divide progress into thirds using endpoint divided by lifetime for AC and one minus normalised RUL divided by 100 for public bearings. Early-stage equal-device coverage is 0.686 on ACSim, 0.816 on ACAll and 0.894 on ACCom. Supplementary Tables~S22 and~S29 give detailed coverage and widths by stage.
 
 The inner-validation devices support both checkpoint selection and radius estimation. These validation-residual empirical uncertainty bands describe held-out coverage and width under the current evaluation. The 0.95 quantile specifies the radius rule. Independent device-level calibration would require a separate set of devices. Supplementary Table~S18 gives the verified radii, and the Supplementary Calibration Audit documents the correction of historical pooling and checks consistency with the frozen point predictions.

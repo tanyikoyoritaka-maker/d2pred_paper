@@ -1,0 +1,10 @@
+group,outer_fold,training_reference_scale,inner_training_devices,inner_validation_devices,outer_test_devices
+ACSim,0,546.0,9,2,6
+ACSim,1,540.0,8,3,6
+ACSim,2,529.5,10,2,5
+ACAll,0,964.0,17,5,11
+ACAll,1,1067.0,17,5,11
+ACAll,2,794.0,17,5,11
+ACCom,0,1192.0,8,3,5
+ACCom,1,1219.0,9,2,5
+ACCom,2,1390.0,7,3,6

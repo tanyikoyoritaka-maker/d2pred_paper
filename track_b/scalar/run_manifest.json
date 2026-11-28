@@ -1,0 +1,56 @@
+{
+  "task": "scalar",
+  "smoke": false,
+  "seeds": [
+    17,
+    42,
+    73
+  ],
+  "candidates": {
+    "lstm": [
+      16,
+      32
+    ],
+    "gru": [
+      16,
+      32
+    ],
+    "moving_average": [
+      16,
+      32
+    ],
+    "stl": [
+      16,
+      32
+    ],
+    "binary_segmentation": [
+      16,
+      32
+    ],
+    "one_token": [
+      16,
+      32
+    ]
+  },
+  "candidate_axis": "hidden width",
+  "selection_metric": "mean of inner-validation device-level RMSE",
+  "python": "3.11.15",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "statsmodels": "0.14.4",
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "script_sha256": "fd28f0ee7d18f191bab460ebda70a0153a951fc68eb593ea3bb059a98853440a",
+  "inputs": {
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACAll/folds.json": "bccef56bf412558cbd5fed954579e008023bb6b6e1f3d1293e1ccfe560b18be4",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACAll/cache/outer_fold_0_rows.pt": "3f482badf5bddfa0664f4dbac1f9f0d0269eae4c1f5f4ac60ed51f689575986e",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACAll/cache/outer_fold_1_rows.pt": "24a86beff18a8bff7b1828d4dd316ef787197edda39cdef520973449f4562f4f",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACAll/cache/outer_fold_2_rows.pt": "c089405c2b705424e1574bc2eebb98c2e126456fc58771e26ad696fff603d577",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACAll/test_predictions.csv": "018eb02388e099f0c676443176019ac82e63a7cd5ab77794f917ddcaf3a5cbe8",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACAll/validation_predictions.csv": "26811e63e7f2a46877cca141e1e302ab186bfc792d8a1b9306806ed94ab67b47",
+    "d2pred_code_store/data/DI/DI_df.csv": "cc32bbd6e0f3cb7f2e30422dacb821fb13eb2b2bb0b13956cf138a1651d1dd82",
+    "d2pred_code_store/src/analysis/causal_decomposition.py": "4d2c63baf78377fc1a39e1691dc486a0b07ceba63f45d73fa6c4d47fa91cf852",
+    "d2pred_code_store/src/analysis/ac_cpm_core.py": "c382922d00729db441d4f5f30238cd64b65cd26cac19b782beeb2b2cd62cd976"
+  }
+}

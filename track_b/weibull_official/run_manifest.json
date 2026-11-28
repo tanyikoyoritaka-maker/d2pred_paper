@@ -1,0 +1,63 @@
+{
+  "model": "weibull_official",
+  "official_repository": "https://github.com/tvhahn/weibull-knowledge-informed-ml",
+  "official_commit": "c430d4b710450a1661e528675a6c1ccc64bc98e2",
+  "profiles": [
+    {
+      "source_seed": 5018061,
+      "layers": 2,
+      "width": 32,
+      "dropout": 0.25,
+      "learning_rate": 0.01,
+      "batch_size": 32,
+      "lambda": 2.277288339434059
+    },
+    {
+      "source_seed": 1452705,
+      "layers": 7,
+      "width": 128,
+      "dropout": 0.0,
+      "learning_rate": 0.001,
+      "batch_size": 512,
+      "lambda": 1.8163139076905388
+    }
+  ],
+  "seeds": [
+    17,
+    42,
+    73
+  ],
+  "selection_metric": "mean of inner-validation device-level RMSE",
+  "local_script_sha256": "8ad214ea16af93896ec834705d03c05721f8785ae564888c1d1163577100716d",
+  "shared_runner_sha256": "3b8d926970f83985f5ac409d3cff891ddf9777fc455e1af117b8bec6b8e7e522",
+  "dependencies": {
+    "torch": "2.6.0+cu124",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.13.1",
+    "matplotlib": "3.8.4",
+    "h5py": "3.12.1",
+    "seaborn": "0.13.2",
+    "scikit-learn": "1.5.2"
+  },
+  "frozen_inputs": {
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/folds.json": "cc5fb7230aa270cfce457001ec0fc276d98a7398e50873ef01bc718df0248843",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/runs/pronostia/cache/outer_fold_0_rows.pt": "d093fea3cb441acb175dab003c2a20d9895d61f84764413f9bc608a62b476b4b",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/runs/pronostia/cache/outer_fold_1_rows.pt": "5f8d0f915dbf336923f07199a73b54e2bc273f50e45178ec68494193ec6e9880",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/runs/pronostia/cache/outer_fold_2_rows.pt": "f9b0be88e4c741a2bb1ab923bc85c06b92faa1005b163c59371ce6159cef45ab",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/predictions/test_predictions.csv": "367bb0f35f100393a34bac5b635aef52a25dd683f7b84edf5ee0bd38efb25580",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/predictions/validation_predictions.csv": "9e83746dee137d0fc1777f3717427fe13e107d2eb8358ae8425dfb777f886c94",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/raw_features/pronostia.csv": "f9d0cda482d7c5a48381c44dd5df18fab3ea0a93ca36c0c46bf05485f53100dc"
+  },
+  "upstream_inputs": {
+    "src/models/model.py": "07e51fd28fbfff44ba543ad0fcae96f271b90d1e18adff94650533f58257b567",
+    "src/models/loss.py": "81c2cf67050ad950b17680df7392490310403479d4207dc385c66e8f64383a03",
+    "src/features/build_features.py": "ccf9702d11fbc9e64c3ac882f125d1cffe6cfac371abd1c2ab75ebb9840ec58c",
+    "src/data/data_utils.py": "079c6716255ebe52d009b03c6fcb6a3b69e8b80f3ec52be8247ae3920c0fec3e",
+    "models/final/top_models_femto/2021_04_06_18:22:55_weibull_only_rmsle_1452705.pt": "8d100e18d980c1c2fe3335416547d473a97c245b90a2cad9704191ad8444022c",
+    "models/final/top_models_femto/2021_04_06_21:34:43_weibull_only_rmsle_5018061.pt": "4ae7e78861ce9730691882aefc0ffa3e9ff94dfe4096f995eb3d1fcb3534af81",
+    "models/final/femto_results_filtered.csv": "b9302a1fbc7fa5c6d3b29b22a7c6cfd74fb4644f4551c8c0ae1ddc1641bcb26e",
+    "data/processed/FEMTO/x_test.hdf5": "e9d851fc5cd6dfbebf135aae8deb652ad79c19834deeadc6c00a262fd44f6640",
+    "data/processed/FEMTO/y_test.hdf5": "4b1a357af82fc405025edb0e48020dde774cb1db485f418e49da4a00fdc32909"
+  }
+}

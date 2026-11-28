@@ -1,0 +1,19 @@
+\subsection{Track B: Native-Input Comparison on PRONOSTIA}
+\label{sec:track_b_results}
+
+For native-input evaluation on PRONOSTIA, we reconstruct PM2FN from \citet{cite66} using its published two-axis vibration window. We also run the Weibull network of \citet{vonhahn2022weibull} using the authors' model, loss and spectral transform. All compared rows share the 16 held-out bearings, 289 endpoints and normalised-RUL targets from Track~A. Their feature windows, architectures and fitting procedures differ (Table~\ref{tab:track_b_native}).
+
+\begin{table}[!htbp]
+\centering
+\caption{PRONOSTIA comparison at matched held-out endpoints. Errors are in normalised-RUL percentage points. Bold and underlining indicate the two lowest values within each column of the displayed comparison.}
+\label{tab:track_b_native}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Method & Input & RMSE & MAE & P90AE \\
+\midrule
+\input{sections/track_b_pronostia_rows}
+\end{tabular*}
+\end{table}
+
+The PM2FN vibration reconstruction attains 24.50 percentage points RMSE, close to the 24.12 obtained by \DtwoPred{} on DI. The Track~A scalar PM2FN implementation reaches 21.46, while the author-code Weibull network reaches 27.30 with its horizontal spectral input. These estimates compare complete pipelines under a shared test protocol. PM2FN changes architecture and fitting as well as input between tracks, so its performance difference cannot isolate the effect of the DI. The original PM2FN result remains unverified. The Weibull authors' original checkpoint metrics were reproduced on their archived test set, and the matched-fold figures come from new fits.

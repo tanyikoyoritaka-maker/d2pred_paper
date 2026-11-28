@@ -1,48 +1,16 @@
 \begin{table}[!htbp]
 \centering
-\caption{One-factor sensitivity of the pooled ACAll fits on held-out devices (cycles). The lifetime strata partition the predictions of each ACAll setting.}
+\caption{One-factor sensitivity on held-out devices from the three separate AC evaluations (cycles).}
 \label{tab:main_one_factor}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
 \toprule
-Factor & Value & \multicolumn{3}{c}{ACAll (33)} & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACCom (16)} \\
+Factor & Value & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACAll (33)} & \multicolumn{3}{c}{ACCom (16)} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
  & & RMSE & MAE & P90AE & RMSE & MAE & P90AE & RMSE & MAE & P90AE \\
 \midrule
-\(\gamma\) & 1.5 & \textbf{272.29} & \underline{228.72} & \textbf{430.79} & \textbf{229.95} & \textbf{200.25} & \textbf{353.77} & 317.27 & 258.98 & 512.62 \\
- & 2 & 277.84 & 231.97 & 441.16 & 241.52 & 205.51 & 379.64 & 316.42 & 260.09 & 506.52 \\
- & 2.5\textsuperscript{*} & \underline{272.74} & \textbf{228.60} & \underline{435.29} & \underline{235.69} & \underline{202.39} & \underline{372.11} & \underline{312.12} & \underline{256.45} & \underline{502.43} \\
- & 3 & 280.52 & 233.06 & 444.71 & 249.05 & 209.76 & 389.24 & 313.96 & 257.83 & 503.64 \\
- & 3.5 & 279.10 & 232.81 & 438.74 & 248.20 & 213.52 & 384.95 & \textbf{311.93} & \textbf{253.30} & \textbf{495.90} \\
-\addlinespace
-\(m\) & 4 & 292.83 & 245.93 & 456.19 & 274.44 & 234.22 & 421.95 & \underline{312.36} & \underline{258.37} & \textbf{492.57} \\
- & 8\textsuperscript{*} & \textbf{272.74} & \textbf{228.60} & \textbf{435.29} & 235.69 & 202.39 & 372.11 & \textbf{312.12} & \textbf{256.45} & \underline{502.43} \\
- & 12 & 279.85 & 230.47 & 447.75 & \textbf{223.91} & \textbf{188.47} & \textbf{350.68} & 339.29 & 275.10 & 550.89 \\
- & 16 & \underline{277.71} & \underline{230.29} & \underline{443.62} & \underline{228.56} & \underline{193.43} & \underline{360.04} & 329.92 & 269.44 & 532.43 \\
-\addlinespace
-\(K_{cp}\) & 8 & \textbf{272.65} & \textbf{227.63} & \textbf{427.42} & \underline{240.10} & 207.07 & \textbf{369.77} & \textbf{307.24} & \textbf{249.49} & \textbf{488.66} \\
- & 15\textsuperscript{*} & \underline{272.74} & \underline{228.60} & \underline{435.29} & \textbf{235.69} & \underline{202.39} & \underline{372.11} & \underline{312.12} & \underline{256.45} & \underline{502.43} \\
- & 24 & 282.64 & 232.84 & 453.59 & 241.75 & \textbf{199.65} & 387.70 & 326.10 & 268.10 & 523.61 \\
-\addlinespace
-\(K\) & 8 & 275.47 & \textbf{227.41} & \textbf{429.53} & 239.57 & \textbf{200.95} & \underline{374.36} & 313.63 & 255.53 & \textbf{488.14} \\
- & 12 & 285.30 & 237.39 & 448.70 & 257.07 & 218.45 & 398.41 & 315.29 & 257.51 & \underline{502.14} \\
- & 16\textsuperscript{*} & \textbf{272.74} & 228.60 & \underline{435.29} & \textbf{235.69} & \underline{202.39} & \textbf{372.11} & 312.12 & 256.45 & 502.43 \\
- & 24 & \underline{274.10} & \underline{228.05} & 439.01 & \underline{239.37} & 205.53 & 375.51 & \textbf{311.01} & \textbf{251.98} & 506.47 \\
- & 32 & 279.73 & 234.49 & 443.89 & 250.15 & 215.01 & 387.73 & \underline{311.16} & \underline{255.19} & 503.56 \\
-\addlinespace
-Start & 10 & 292.89 & 245.09 & 462.20 & 261.32 & \underline{222.42} & 405.15 & 326.44 & 269.19 & 522.83 \\
- & 30\textsuperscript{*} & \textbf{272.74} & \textbf{228.60} & \textbf{435.29} & \textbf{235.69} & \textbf{202.39} & \textbf{372.11} & \textbf{312.12} & \textbf{256.45} & \textbf{502.43} \\
- & 50 & \underline{286.44} & \underline{240.43} & \underline{446.17} & \underline{259.03} & 223.08 & \underline{389.78} & \underline{315.57} & \underline{258.86} & \underline{506.08} \\
-\addlinespace
-Stride & 10 & \underline{282.08} & \underline{236.60} & \underline{444.78} & \underline{240.09} & \underline{208.23} & \textbf{368.56} & 326.70 & 266.74 & 525.76 \\
- & 20\textsuperscript{*} & \textbf{272.74} & \textbf{228.60} & \textbf{435.29} & \textbf{235.69} & \textbf{202.39} & \underline{372.11} & \underline{312.12} & \underline{256.45} & \underline{502.43} \\
- & 40 & 289.44 & 245.63 & 445.14 & 276.29 & 241.57 & 406.48 & \textbf{303.42} & \textbf{249.95} & \textbf{486.20} \\
-\addlinespace
-Prefix cap & 10 & \underline{293.96} & \underline{240.33} & \underline{445.47} & \underline{268.59} & \underline{217.83} & \underline{419.01} & 320.91 & 264.22 & \underline{473.59} \\
- & 20\textsuperscript{*} & \textbf{272.74} & \textbf{228.60} & \textbf{435.29} & \textbf{235.69} & \textbf{202.39} & \textbf{372.11} & \underline{312.12} & \underline{256.45} & 502.43 \\
- & 40 & 294.26 & 253.66 & 450.76 & 294.14 & 262.83 & 430.83 & \textbf{294.39} & \textbf{243.92} & \textbf{471.93} \\
-\bottomrule
+\input{sections/industrial_sensitivity_rows}
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\textwidth}\footnotesize

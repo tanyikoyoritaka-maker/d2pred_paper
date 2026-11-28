@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 
 root = Path(__file__).resolve().parents[1]
-data = pd.read_csv(root / "device_rmse_audit/acall_one_factor.csv").rename(
+data = pd.read_csv(root / "industrial_evidence/one_factor.csv").rename(
     columns={"task": "dataset", "RMSE": "device_mean_RMSE_cycles"})
-tasks = ("ACAll", "ACSim", "ACCom")
+tasks = ("ACSim", "ACAll", "ACCom")
 factors = {
     "gamma": r"Sensitivity $\gamma$",
     "minimum_segment_length": r"Minimum segment length $m$",
@@ -26,7 +26,7 @@ data["relative_RMSE_to_full"] = data.device_mean_RMSE_cycles / data.full_referen
 assert len(data) == 78 and not data.duplicated(["dataset", "factor", "value"]).any()
 assert set(data.dataset) == set(tasks) and set(data.factor) == set(factors)
 np.testing.assert_allclose(data.relative_RMSE_to_full, data.device_mean_RMSE_cycles / data.full_reference_RMSE_cycles, rtol=0, atol=1e-12)
-table = (root / "sections/registered_sensitivity_results.tex").read_text()
+table = (root / "sections/industrial_sensitivity_long_rows.tex").read_text()
 row_values = []
 for line in table.splitlines():
     if line.startswith(tasks):

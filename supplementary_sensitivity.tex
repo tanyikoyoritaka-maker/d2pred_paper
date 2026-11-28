@@ -32,7 +32,9 @@
 {\large Complete Experimental Statistics and Sensitivity Results}
 \end{center}
 
-ACAll is the primary industrial task. ACSim and ACCom group the same held-out predictions by final observed lifetime. This supplement reports AC sensitivity ranges and the public
+The industrial contactor experiments use separate fits on ACSim, ACAll and ACCom. Each evaluation uses its own frozen development folds and predictions.
+This supplement reports industrial point forecasts, empirical uncertainty bands,
+ablation and sensitivity results, and the public
 release dated 12 November 2026. Public tables contain device-equal errors,
 bootstrap intervals, paired comparisons, reliability of validation-residual
 empirical uncertainty bands, and computational measurements for all eleven models. Physical devices are
@@ -46,7 +48,7 @@ The manuscript reports the complete comparison, ablation and one-factor sensitiv
 \input{sections/calibration_historical_audit}
 \input{sections/principal_device_metrics_supplement}
 
-The companion file \path{device_rmse_audit/all_models_device_point_errors.csv} gives RMSE, MAE and P90AE by device for all eleven models on ACAll and the public benchmarks, including lifetime-stratum views for ACAll. Supplementary Table~S19 gives device-level comparisons.
+The companion file \path{industrial_evidence/device_metrics.csv} gives point errors by device for all eleven Track~A methods on ACSim, ACAll and ACCom. Table~S19 shows the device-level comparisons with the lowest-RMSE baseline in each task. The public per-device metrics are in the device-level audit directory.
 
 \input{sections/strict_v1_public_supplement}
 \input{sections/diagnostic_supplement}
@@ -81,9 +83,11 @@ Table~\ref{tab:main_factorial_acall_folds} reports RMSE, MAE and P90AE for each 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth,keepaspectratio]{fig/sensitivity_relative_rmse.pdf}
-\caption{Percentage change in device-equal RMSE relative to the registered default for ACAll and each retrospective stratum, using the same ACAll fits in Table~\ref{tab:registered_sensitivity_supp}. The zero line denotes the default RMSE.}
+\caption{Percentage change in device-equal RMSE relative to the registered default for ACSim, ACAll and ACCom using their separate fits in Table~\ref{tab:registered_sensitivity_supp}. The zero line denotes the default RMSE.}
 \label{fig:sensitivity_relative_rmse}
 \end{figure}
+
+\input{sections/track_b_details}
 
 \bibliographystyle{elsarticle-harv}
 \bibliography{ref}

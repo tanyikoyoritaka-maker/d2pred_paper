@@ -1,11 +1,11 @@
 \clearpage
 \section{Joint Sensitivity of Residual Partitioning and Token Budget}
 \label{sec:joint_arp_detail}
-The ACAll grid crosses \(K_{cp}\in\{8,15,24\}\) and \(K\in\{8,12,16,24,32\}\), with \(\gamma=2.5\), minimum interval length 8, and 12 token descriptors. Each fold uses its original partitions and frozen Stage~1 estimator. The three Stage~2 seeds per cell inform device-equal validation RMSE. Exact ties prefer smaller \(K_{cp}\), then smaller \(K\).
+The ACAll and ACCom grids cross \(K_{cp}\in\{8,15,24\}\) and \(K\in\{8,12,16,24,32\}\), with \(\gamma=2.5\), minimum interval length 8, and 12 token descriptors. Each fold uses its original partitions and frozen Stage~1 estimator. The three Stage~2 seeds per cell inform device-equal validation RMSE. Exact ties prefer smaller \(K_{cp}\), then smaller \(K\).
 
-Table~\ref{tab:aep_factorial_validation_grids} gives fold-specific validation RMSE. Table~\ref{tab:mandatory_factorial_cells} lists the fold means and candidate-interval and truncation diagnostics. A candidate interval is a segment before applying \(K\). Truncation counts development prefixes with more than \(K\) candidates. The archived ACAll protocol dated 15 November 2026 records the grid, criterion and selected-only test-release policy. The lifetime strata are descriptive summaries of those selected ACAll test predictions.
+Table~\ref{tab:aep_factorial_validation_grids} gives fold-specific validation RMSE. Table~\ref{tab:mandatory_factorial_cells} lists the fold means and candidate-interval and truncation diagnostics. A candidate interval is a segment before applying \(K\). Truncation counts development prefixes with more than \(K\) candidates. The archived ACAll protocol dated 15 November 2026 records the grid, criterion and selected-only test-release policy. ACCom uses its own three device folds, validation scores and held-out predictions.
 
-Larger \(K_{cp}\) permits additional splits. At \(K=32\), every candidate fits because a prefix contains at most \(K_{cp}+1\leq25\) intervals. The validation RMSE interaction residuals range from \(-9.06\) to \(7.80\) cycles on ACAll. These are deviations from the additive row and column means.
+Larger \(K_{cp}\) permits additional splits. At \(K=32\), every candidate fits because a prefix contains at most \(K_{cp}+1\leq25\) intervals. The validation RMSE interaction residuals range from \(-9.06\) to \(7.80\) cycles on ACAll. On ACCom the validation interaction residuals span \(-10.56\) to \(13.29\) cycles. These are deviations from the additive row and column means.
 
 \begin{longtable}{lrrrrrrr}
 \caption{Factorial validation errors and representation diagnostics, averaged across outer folds. Errors are in cycles. Intervals counts the mean number of pre-cap intervals per development prefix. Truncated is the mean fold percentage of development prefixes with more than \(K\) intervals.}
@@ -33,5 +33,20 @@ ACAll & 24 & 12 & 275.82 & 231.88 & 447.52 & 20.87 & 84.7 \\
 ACAll & 24 & 16 & 271.13 & 225.77 & 421.38 & 20.87 & 77.8 \\
 ACAll & 24 & 24 & 274.69 & 231.76 & 436.30 & 20.87 & 65.7 \\
 ACAll & 24 & 32 & 273.36 & 225.86 & 447.51 & 20.87 & 0.0 \\
+ACCom & 8 & 8 & 229.57 & 188.05 & 359.08 & 8.66 & 93.1 \\
+ACCom & 8 & 12 & 216.03 & 181.65 & 335.59 & 8.66 & 0.0 \\
+ACCom & 8 & 16 & 217.48 & 178.97 & 338.37 & 8.66 & 0.0 \\
+ACCom & 8 & 24 & 216.10 & 181.14 & 335.88 & 8.66 & 0.0 \\
+ACCom & 8 & 32 & 212.98 & 177.50 & 336.86 & 8.66 & 0.0 \\
+ACCom & 15 & 8 & 227.18 & 193.86 & 342.86 & 14.93 & 93.1 \\
+ACCom & 15 & 12 & 207.55 & 172.87 & 319.74 & 14.93 & 90.0 \\
+ACCom & 15 & 16 & 211.50 & 178.40 & 317.74 & 14.93 & 0.0 \\
+ACCom & 15 & 24 & 209.78 & 176.47 & 319.99 & 14.93 & 0.0 \\
+ACCom & 15 & 32 & 206.97 & 175.25 & 312.75 & 14.93 & 0.0 \\
+ACCom & 24 & 8 & 220.22 & 189.44 & 332.11 & 22.35 & 93.1 \\
+ACCom & 24 & 12 & 215.18 & 185.90 & 317.42 & 22.35 & 90.0 \\
+ACCom & 24 & 16 & 210.41 & 180.93 & 312.23 & 22.35 & 86.1 \\
+ACCom & 24 & 24 & 204.08 & 176.69 & 300.05 & 22.35 & 78.8 \\
+ACCom & 24 & 32 & 204.82 & 175.75 & 305.73 & 22.35 & 0.0 \\
 \bottomrule
 \end{longtable}

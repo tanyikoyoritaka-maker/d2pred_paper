@@ -1,0 +1,9 @@
+native fold=0 pm2fn_native seed=17 candidate=3e-05 val_rmse=24.684
+native fold=0 pm2fn_native seed=42 candidate=1e-05 val_rmse=24.123
+native fold=0 pm2fn_native seed=73 candidate=1e-05 val_rmse=24.816
+native fold=1 pm2fn_native seed=17 candidate=1e-05 val_rmse=22.923
+native fold=1 pm2fn_native seed=42 candidate=1e-05 val_rmse=23.934
+native fold=1 pm2fn_native seed=73 candidate=3e-05 val_rmse=26.006
+native fold=2 pm2fn_native seed=17 candidate=1e-05 val_rmse=22.601
+native fold=2 pm2fn_native seed=42 candidate=1e-05 val_rmse=22.848
+native fold=2 pm2fn_native seed=73 candidate=1e-05 val_rmse=22.852

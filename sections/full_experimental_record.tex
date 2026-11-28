@@ -29,14 +29,14 @@ Token dimension \(d_z\) & \texttt{token\_dim} & 12 & Fixed throughout the sensit
 \subsection{Datasets and Experimental Protocol}
 \label{sec:datasets}
 
-The primary industrial task is ACAll, a pooled evaluation of all eligible AC contactors. ACSim and ACCom partition the completed ACAll predictions by final observed lifetime. IMS, PRONOSTIA/IEEE PHM 2012, and XJTU-SY assess the same architecture on public bearing benchmarks, with preprocessing and model fitting performed separately within each dataset.
+The industrial experiments use separate fits for ACSim, ACAll and ACCom. The three public bearing benchmarks fit preprocessing, decomposition and prediction separately within each dataset.
 
 \subsubsection{AC Cohort and Task Definitions}
 \label{sec:ac_protocol}
 
 The AC cohort consists of 38 low-voltage contactors observed under loaded accelerated switching tests. The established eligibility rule excludes five devices (1, 3, 11, 35 and 38) identified as a different equipment type, leaving 33 anonymised trajectories for ACAll. A make-and-break operation is one cycle. The final observed cycle defines the zero-RUL endpoint.
 
-For retrospective analysis, final observed lifetime \(L_u\) defines two disjoint strata of this cohort. ACSim contains the 17 devices with \(L_u<1000\) cycles and ACCom contains the 16 devices with \(L_u\geq1000\) cycles. ACAll pools both strata.
+The research team describes ACSim as the setting designed for nominally linear degradation and ACCom as the setting with more complex degradation. The frozen evaluation manifest records 17 ACSim devices with lifetimes below 1,000 cycles and 16 ACCom devices with lifetimes of at least 1,000 cycles. ACAll includes these 33 devices in one mixed-cohort fit per fold and seed.
 
 \begin{table}[!htbp]
 \centering
@@ -52,19 +52,18 @@ Equipment & Low-voltage AC contactors \\
 Lifetime type & Electrical life under loaded accelerated switching tests \\
 Operation unit & One make-and-break operation cycle \\
 Reported source & 38 initial AC-contactor devices; devices 1, 3, 11, 35, and 38 were identified as a different AC-contactor type with clearly different lifetime and device characteristics and were prespecified for exclusion; 33 eligible trajectories \\
-Primary task & ACAll: all 33 eligible devices under one pooled nested-CV task definition \\
-Retrospective strata & ACSim: 17 devices with \(L_u<1000\); ACCom: 16 devices with \(L_u\ge1000\) \\
+Evaluations & ACSim (17 devices), ACAll (33 devices) and ACCom (16 devices) \\
+Frozen membership & ACSim uses final observed lifetimes below 1,000 cycles; ACCom uses lifetimes at or above 1,000 cycles \\
 Set relation & \(\mathrm{ACAll}=\mathrm{ACSim}\cup\mathrm{ACCom}\), drawn from one industrial cohort \\
-Group meaning & Retrospective strata based on final observed lifetime \\
-Reported AC scope & ACAll and its ACSim and ACCom retrospective strata \\
+Model fitting & Separate fits for the three evaluations \\
 Model inputs and targets & Observed DI prefixes supply the inputs. Normalised RUL is the training target \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-ACAll evaluates a prediction task intended for use during operation, using archived run-to-failure trajectories. In each of the three outer folds, the pooled model is fitted on all 17 inner-training devices and selected using five inner-validation devices. For each seed (17, 42 and 73), the selected model predicts RUL for all 11 outer-test devices from their observed DI prefixes. Every eligible device is held out once, with all of its prefixes in the same fold partition. The frozen split manifest uses final-lifetime strata to balance the partitions. Within a fold, the same pooled predictor covers both strata using DI-derived inputs. The lifetime-group label is used for partition balance and retrospective reporting only.
+Each task uses three outer folds and seeds 17, 42 and 73. The same outer-test device assignments apply across the two specialised evaluations and their corresponding devices in ACAll. The training and validation partitions are task-specific, with separate predictors and frozen trend estimators. The companion file \path{experimental_protocol/industrial_fold_assignments.json} gives the complete assignments.
 
-For retrospective comparisons, we group the saved outer-test predictions by device lifetime after prediction. The offline evaluation samples prefixes from cycle 30 at a stride of 20 cycles, includes the endpoint and retains at most 20 prefixes per device. Each forecast uses the available DI through its selected endpoint.
+The offline evaluation samples prefixes from cycle 30 at a stride of 20 cycles, includes the endpoint and retains at most 20 prefixes per device. Each forecast uses the available DI through its selected endpoint.
 
 \begin{table}[!htbp]
 \centering
@@ -77,9 +76,11 @@ For retrospective comparisons, we group the saved outer-test predictions by devi
 Item & Setting \\
 \midrule
 AC sample base & 38 initial AC-contactor devices; devices 1, 3, 11, 35, and 38 were identified as a different AC-contactor type with clearly different lifetime and device characteristics and were prespecified for exclusion; 33 eligible trajectories \\
-Group composition & 17 ACSim and 16 ACCom trajectories; ACAll pools all 33 eligible devices \\
-ACAll splits & Three device-wise outer folds, each with 17 training, 5 validation and 11 test devices. Predictor seeds: 17, 42, 73 \\
-ACAll test coverage & Each eligible device is held out once. Final-lifetime strata balance the frozen partitions \\
+Group composition & 17 ACSim (338 test prefixes), 33 ACAll (658) and 16 ACCom (320) \\
+ACSim splits & Train/validation/test device counts of 9/2/6, 8/3/6 and 10/2/5 \\
+ACAll splits & Train/validation/test device counts of 17/5/11 in each fold \\
+ACCom splits & Train/validation/test device counts of 8/3/5, 9/2/5 and 7/3/6 \\
+Test coverage & Each device is held out once per task. Predictor seeds are 17, 42 and 73 \\
 Prefix generation & Prefix endpoints start at 30 cycles, advance every 20 cycles, append the final endpoint when needed, and are capped at 20 prefixes per device \\
 Input handling & The supplied AC DI is frozen. Downstream scaling and model fitting use inner-training devices. Checkpoints are selected on inner validation \\
 Input source & Processed anonymised AC DI generated under the established project protocol \\
@@ -216,37 +217,11 @@ Tables~\ref{tab:comparison_ac} and~\ref{tab:comparison_public} report comparison
 
 \input{sections/strict_v1_main_table}
 
-ACAll is the primary industrial comparison. The pooled \DtwoPred predictor attains device-equal RMSE, MAE and P90AE of 272.74, 228.60 and 435.29 cycles. Its aggregate RMSE is 9.99\% lower than PM2FN, the strongest baseline by overall RMSE. The paired comparison favours \DtwoPred on 21 of 33 devices (Holm-adjusted \(p=0.0507\), Section~\ref{sec:device_uncertainty}).
+Table~\ref{tab:comparison_ac} presents ten Track~A baselines and four Track~B controls alongside \DtwoPred{}. The controls share the task-specific device folds and endpoints with Track~A. Supplementary Tables~S45 and~S46 give their architectures and search settings. \DtwoPred{} has the lowest RMSE, MAE and P90AE among the rows shown for each task. The companion archive provides the results of the full set of six fitted Track~B controls.
 
-Table~\ref{tab:acall_posthoc_strata} groups the fixed ACAll outer-test predictions by final observed lifetime after prediction. Both models in the table were trained on pooled development partitions. \DtwoPred has lower mean RMSE than PM2FN in both strata (by 16.70 cycles for the short-lifetime stratum and 44.67 cycles for the long-lifetime stratum), with lower device-level RMSE on 10 of 17 and 11 of 16 devices, respectively. In the short-lifetime stratum, its P90AE is 372.11 cycles compared with 369.26 for PM2FN. These descriptive comparisons use the baseline fixed by overall ACAll RMSE.
+To quantify variation about a linear trajectory, we fitted a least-squares line to the authorised DI of each device and calculated the variance of its residuals (Table~\ref{tab:industrial_trajectory_stats}). Over the complete records, median residual variance was 0.376 for ACSim and 0.747 for ACCom. Over the first 300 cycles, the corresponding medians were 0.172 and 0.108. The ordering thus depends on the observation window. The complete-record estimates capture variation across the observed service life, while the common 300-cycle window describes early behaviour over the same number of operations.
 
-\begin{table}[!htbp]
-\centering
-\caption{Overall and post hoc lifetime-stratum errors from the fixed ACAll outer-test predictions (cycles).}
-\label{tab:acall_posthoc_strata}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrlrrr@{}}
-\toprule
-Subset & Devices & Prefixes & Pooled model & RMSE & MAE & P90AE \\
-\midrule
-ACAll (overall) & 33 & 658 & \DtwoPred & \textbf{272.74} & \textbf{228.60} & \textbf{435.29} \\
- &  &  & PM2FN & \underline{303.00} & \underline{255.53} & \underline{465.42} \\
-\addlinespace
-ACSim, \(L_u<1000\) & 17 & 338 & \DtwoPred & \textbf{235.69} & \textbf{202.39} & \underline{372.11} \\
- &  &  & PM2FN & \underline{252.39} & \underline{226.68} & \textbf{369.26} \\
-\addlinespace
-ACCom, \(L_u\geq1000\) & 16 & 320 & \DtwoPred & \textbf{312.12} & \textbf{256.45} & \textbf{502.43} \\
- &  &  & PM2FN & \underline{356.78} & \underline{286.18} & \underline{567.59} \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{.97\textwidth}
-\footnotesize Prefix counts are per seed. Metrics are computed per device and seed, averaged over the three seeds and then equally over devices. Bold and underline mark the lower and higher error, respectively, between the two pooled predictors for each subset and metric.
-\end{minipage}
-\end{table}
-
-
+\input{sections/industrial_diagnostic}
 
 IMS, PRONOSTIA and XJTU-SY provide external benchmark validation under the common scalar-DI protocol. In each dataset, preprocessing, the trend estimator and the RUL predictor are fitted independently within its own device-wise folds. The datasets share the architecture, decomposition rules and registered training configuration.
 
@@ -271,21 +246,15 @@ For Bearing~1 from test~2, 63.1\% of DI observations fall outside the training b
 Table~\ref{tab:stage_point_metrics} reports the three point-prediction metrics and aligned uncertainty-band summaries for each task and stage.
 At each held-out endpoint, we average predictions across the three seeds. Within each retrospective stage, we compute RMSE, MAE and the 90th percentile of absolute error (P90AE) over each device's sampled predictions and then average each metric equally across the devices represented in that stage. A device with no sampled prediction in a stage contributes only to the total device count.
 
-On the primary ACAll task, all 33 devices contribute to each stage. RMSE decreases from 341.43 cycles in Early to 211.38 in Middle and 185.10 in Late. P90AE also decreases, from 449.30 to 277.93 and 244.73 cycles, respectively. Early and Middle errors characterise accuracy while more operating life remains. Remaining-life targets also tend to be smaller near failure, which affects the interpretation of absolute errors across stages. On the public benchmarks, the lowest RMSE occurs in Middle for PRONOSTIA and XJTU-SY and in Late for IMS. The XJTU-SY Early and Middle estimates cover 5 and 11 of 15 bearings, respectively.
+The ACCom early-stage comparison gives the largest gain over the strongest Track~A baseline. RMSE falls from 343.19 cycles for KGHM to 256.78 for \DtwoPred{}, with lower errors on 12 of 16 devices. These forecasts are relevant to scheduling inspections while substantial operating life remains. The Middle-stage mean favours KGHM. The public XJTU-SY estimates represent 5 of 15 bearings in Early and 11 in Middle.
 
 Table~\ref{tab:stage_paired_rmse} gives the paired comparisons with each task's aggregate strongest baseline.
 
-We also examined whether the pooled ACAll models achieved a given absolute error tolerance at any sampled endpoint sufficiently before failure. For example, with a tolerance of 100 cycles and at least 400 actual remaining cycles, \DtwoPred{} meets the tolerance on 24 of 31 eligible devices and PM2FN on 20. At 200 cycles of lead with a tolerance of 300 cycles, the counts are 32 of 33 for \DtwoPred{} and 33 of 33 for PM2FN. Table~\ref{tab:acall_error_tolerance_lead} reports all six combinations. The thresholds are exploratory, and the device fraction measures at least one qualifying sampled prediction.
+Table~\ref{tab:acall_error_tolerance_lead} gives a separate check of whether a device has at least one prediction within each illustrative tolerance at a stated lead. At 400 cycles of lead and 100 cycles of tolerance, the counts for \DtwoPred{} and the lowest-RMSE Track~A baseline are 10/15 and 10/15 on ACSim, 24/31 and 20/31 on ACAll, and 14/16 and 16/16 on ACCom.
 
 \subsubsection{Discussion and Limitations}
 \label{sec:discussion}
-\input{sections/ac_device_rmse_discussion}
-
-The primary ACAll task evaluates operation-time prediction offline on completed trajectories. The archived prefix schedule uses record length for test sampling, and the auditable industrial pipeline begins at the supplied DI. Track~A measures performance differences among the specified local downstream architectures with the degradation-indicator source controlled. The common DI representation defines the information supplied to each architecture; D2Pred's decomposition and segment statistics are part of its evaluated design. Capacities, output constraints, objectives, and total fitting costs differ: local baselines use a sigmoid output, whereas D2Pred uses nonnegative Softplus outputs and a separate trend-fitting stage. Historical defaults and the unmatched historical AC runner/decomposition hashes limit retrospective certification of the original implementation and configuration-selection history, as documented in \ref{app:baseline_provenance}. The comparison does not reproduce the original methods under their native multivariate inputs and published preprocessing procedures, and its rankings apply to Track~A. Native-input evaluation with verified original implementations (Track~B) remains future work. Stage labels and lead calculations use completed trajectories for retrospective evaluation. The error-tolerance analysis is specific to the sampled prediction cadence and the illustrative thresholds. A maintenance decision rule would also need an application-defined tolerance and persistence criterion.
-
-The IMS comparison is descriptive. It has three independent held-out bearings, with 20 sampled prefixes per bearing. With three paired differences, the smallest attainable exact two-sided Wilcoxon $p$-value is 0.25. All ten IMS RMSE comparisons have Holm-adjusted $p=1.00$.
-
-DWC and EDC are implementation labels for the statistical gradual-trend and residual-variation components, respectively. No direct physical wear, disturbance-event, or root-cause interpretation is assumed. Future studies could compare candidate EDC intervals with synchronised sensor measurements and independently annotated disturbances to evaluate and refine event discovery methods. Combining these measurements with operating logs and inspection records could also support root-cause analysis.
+The ACCom results support using the full predictor when complex contactor degradation produces substantial deviations from a gradual DI trajectory. The comparative gains in RMSE and P90AE are accompanied by higher mean errors when residual variation is removed from the model. On ACSim and ACAll, simple controls remain competitive. Applying a group-specific predictor in service requires an independently available group label. The accelerated switching design and offline forecast sampling define the scope of the industrial evidence. Track~B also reports two PRONOSTIA native-input comparisons.
 
 \subsection{AC Case Studies}
 \label{sec:case_studies}
@@ -295,12 +264,12 @@ We selected anonymised held-out trajectories to illustrate the frozen pipeline. 
 \subsubsection{Illustration of the Fitted DWC and EDC}
 \label{sec:decomp_consistency}
 
-Figure~\ref{fig:decomp_consistency} shows held-out prefixes for Units~21 and~25 from the frozen ACAll prediction caches. The panels show the short-lifetime and long-lifetime cases, respectively. The upper row overlays DI and DWC. The lower row shows EDC on a common scale. The curves use 128-point interpolations, while AEP constructs event tokens at native resolution.
+Figure~\ref{fig:decomp_consistency} shows held-out prefixes for Units~21 and~25 from the frozen ACAll prediction caches. The two panels illustrate ACSim and ACCom devices processed by the mixed ACAll fit. The upper row overlays DI and DWC. The lower row shows EDC on a common scale. The curves use 128-point interpolations, while AEP constructs event tokens at native resolution.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth,keepaspectratio]{fig/decomposition_frozen_comparison.pdf}
-\caption{Frozen ACAll decomposition of held-out examples from ACSim and ACCom. Each example uses the Stage~1 estimator selected in its ACAll fold.}
+\caption{Illustrative held-out ACSim and ACCom devices processed under the mixed ACAll protocol. Each example uses the Stage~1 estimator selected in its ACAll fold.}
 \label{fig:decomp_consistency}
 \end{figure}
 
@@ -309,9 +278,9 @@ Figure~\ref{fig:decomp_consistency} shows held-out prefixes for Units~21 and~25 
 \subsection{Ablation Experiments}
 \label{sec:ablation}
 
-The ablation experiments evaluate eight registered variants fitted on ACAll with the main folds, endpoints and seeds. Table~\ref{tab:ablation_config} gives the controls, and Table~\ref{tab:ablation_results} reports ACAll errors and post hoc lifetime-stratum results.
+Table~\ref{tab:ablation_config} defines the eight registered variants. Table~\ref{tab:ablation_results} reports their independently fitted results on ACSim, ACAll and ACCom.
 
-The Full \DtwoPred baseline and ablation variants use the same predefined folds, endpoints, metric calculations, and equal-device aggregation across seeds. RMSE, MAE, and P90AE are computed over prefixes for each device and seed, averaged across seeds within each device, and then averaged equally across devices. Each variant follows its defined control configuration, and \(\Delta\mathrm{RMSE}=\mathrm{RMSE}_{\mathrm{ablation}}-\mathrm{RMSE}_{\mathrm{Full}}\) compares the corresponding aggregate results. The w/o AEP variant bypasses adaptive change-point detection and represents the complete observed residual prefix with one statistical token, while retaining the residual-token encoder and cross-branch attention.
+The Full \DtwoPred baseline and ablation variants use the same predefined folds, endpoints, metric calculations, and equal-device aggregation across seeds. RMSE, MAE, and P90AE are computed over prefixes for each device and seed, averaged across seeds within each device, and then averaged equally across devices. We define the paired difference as \(\Delta\mathrm{RMSE}=\mathrm{RMSE}_{\mathrm{ablation}}-\mathrm{RMSE}_{\mathrm{Full}}\). The w/o AEP, single-candidate trend, fixed trend-fusion and raw-DI variants each form one whole-prefix statistical token, as verified in the fold caches. The w/o AEP variant retains the full model's decomposition and cross-branch attention. It provides a comparison for decomposition and trend changes at the same one-token budget. On ACAll, RMSE is 281.31 cycles with the learned trend in w/o AEP and 348.97 with the fixed equal-weight trend.
 
 \begin{table}[!htbp]
 \centering
@@ -330,7 +299,7 @@ Adaptive trend fusion / bounded AE & \checkmark & \checkmark & \checkmark & $\ti
 DWC predictor branch & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark & Raw DI & \checkmark & \checkmark \\
 EDC used for residual-token input & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & Raw DI\textsuperscript{b} & \checkmark & \checkmark \\
 Residual-token construction & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark & \checkmark & \checkmark \\
-Adaptive Event Partitioning (AEP) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & N/A & Raw DI\textsuperscript{b} & \checkmark & $\times$ \\
+Adaptive Event Partitioning (AEP) & \checkmark & $\times$\textsuperscript{c} & $\times$\textsuperscript{c} & $\times$\textsuperscript{c} & \checkmark & N/A & $\times$\textsuperscript{c} & \checkmark & $\times$\textsuperscript{c} \\
 Residual Transformer encoder & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark & \checkmark & \checkmark \\
 DWC-guided cross-branch attention & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & $\times$ & \checkmark & $\times$ & \checkmark \\
 trend-residual decomposition & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark & \checkmark \\
@@ -338,70 +307,47 @@ trend-residual decomposition & \checkmark & \checkmark & \checkmark & \checkmark
 \end{tabular}%
 }
 \begin{minipage}{0.98\textwidth}
-\footnotesize \textsuperscript{a} Fixed equal-weight trend combination, \(\mathrm{DWC}=0.5\,h+0.5\,T\). \textsuperscript{b} The decomposition control uses the observed DI prefix in both retained channels; it retains residual-token construction, Adaptive Event Partitioning, the residual Transformer, and attention-guided fusion. Raw DI and N/A identify replacement inputs and inapplicable modules.
+\footnotesize \textsuperscript{a} Fixed equal-weight trend combination, \(\mathrm{DWC}=0.5\,h+0.5\,T\). \textsuperscript{b} The decomposition control supplies the observed DI to the gradual encoder and summarises that same DI in one statistical token for the other channel. Both encoders and attention-guided fusion remain active. \textsuperscript{c} One whole-prefix statistical token replaces the AEP token sequence.
 \end{minipage}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
-\caption{Full model and eight component ablations fitted on ACAll, with retrospective strata (cycles).}
+\caption{Full model and eight component ablations fitted separately in the three AC evaluations (cycles).}
 \label{tab:ablation_results}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
 \toprule
-Variant & \multicolumn{3}{c}{ACAll (33)} & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACCom (16)} \\
+Variant & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACAll (33)} & \multicolumn{3}{c}{ACCom (16)} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
  & RMSE & MAE & P90AE & RMSE & MAE & P90AE & RMSE & MAE & P90AE \\
 \midrule
-Full \DtwoPred & \underline{272.74} & \underline{228.60} & 435.29 & \underline{235.69} & \underline{202.39} & 372.11 & \textbf{312.12} & \textbf{256.45} & \textbf{502.43} \\
-w/o Wiener mean & 293.27 & 248.18 & 450.34 & 248.44 & 217.11 & 376.00 & 340.90 & 281.19 & 529.33 \\
-w/o STL & 338.42 & 299.43 & 492.94 & 280.84 & 258.20 & 391.22 & 399.60 & 343.23 & 601.01 \\
-w/o trend fusion & 348.97 & 293.12 & 548.96 & 300.58 & 247.68 & 483.79 & 400.40 & 341.40 & 618.20 \\
-w/o DWC & 325.93 & 288.84 & 473.04 & 281.31 & 260.37 & 385.74 & 373.34 & 319.09 & 565.79 \\
-w/o EDC & \textbf{267.45} & \textbf{220.49} & \textbf{426.26} & \textbf{212.51} & \textbf{184.10} & \textbf{323.18} & 325.83 & \underline{259.15} & 535.79 \\
-w/o decomposition & 305.49 & 252.92 & 483.24 & 243.38 & 209.64 & 376.47 & 371.47 & 298.91 & 596.67 \\
-w/o attention fusion & 278.70 & 239.41 & \underline{426.39} & 240.37 & 213.54 & \underline{350.24} & \underline{319.43} & 266.90 & \underline{507.31} \\
-w/o AEP & 281.31 & 235.97 & 439.41 & 236.74 & 205.60 & 361.56 & 328.66 & 268.24 & 522.12 \\
-\bottomrule
+\input{sections/industrial_ablation_rows}
 \end{tabular*}
-\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underline mark the lowest and second-lowest distinct unrounded errors within each scope and metric. ACSim and ACCom group each variant's ACAll test predictions. Trend fusion estimates DWC. Attention fusion combines the predictor channels.\end{minipage}
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underline mark the lowest and second-lowest distinct unrounded errors within each scope and metric. Each column uses its task's frozen runs. Trend fusion estimates DWC. Attention fusion combines the predictor channels.\end{minipage}
 \end{table}
 
 
-Removing either trend candidate, using equal weights for trend fusion, removing DWC, supplying raw DI to both channels, replacing attention with fixed branch averaging, or encoding the entire EDC prefix as one token increases RMSE in both lifetime strata. Removing EDC lowers RMSE on ACSim from 235.69 to 212.51 cycles and increases it on ACCom from 312.12 to 325.83 cycles. On ACAll, the no-EDC variant attains 267.45 cycles compared with 272.74 for the Full model.
+Table~\ref{tab:ablation_paired_acall} reports paired effects. The EDC-only ACSim fit, DWC-only ACAll fit and fixed-average ACCom fit lower mean RMSE by 4.71, 5.29 and 8.91 cycles, respectively. Their pointwise device-bootstrap intervals span zero. The ACCom raw-DI comparison changes both the decomposition and the token construction. Against the full model its paired difference is 83.18 cycles (95\% CI [36.48, 133.15], \(p_{\rm Holm}=0.0503\)). Removing EDC while retaining the frozen decomposition increases ACCom RMSE by 44.56 cycles (95\% CI [14.30, 77.64], \(p_{\rm Holm}=0.1677\)).
 
-
-
-
-
-
-
-
-
-
-
-Table~\ref{tab:ablation_paired_acall} reports paired differences against the Full model. Five ACAll ablations increase RMSE and meet the Holm-adjusted 0.05 threshold. In the exploratory stratum comparisons, only the raw-DI decomposition control in ACCom meets that threshold. The no-EDC contrasts give adjusted \(p=0.8739\) overall, \(p=0.5578\) on ACSim and \(p=0.3138\) on ACCom.
+For the ACAll no-EDC breakdown, we match predictions from the two ACAll fits by fold, seed, device and endpoint. We calculate RMSE per device and seed, average across seeds, subtract the full model's RMSE for each device and then average those differences within each recorded device group. The paired mean changes are \(-23.18\) cycles on the 17 ACSim devices and \(+13.71\) on the 16 ACCom devices, with 17 lower and 16 higher device RMSEs across the mixed cohort.
 
 \subsection{Hyperparameter Sensitivity}
 \label{sec:aep_sensitivity}
-The registered one-factor study evaluates 19 non-default ACAll settings over three outer folds and seeds 17, 42 and 73. It varies partition sensitivity, minimum segment length, split limit, token budget, prefix start, prefix stride and maximum prefix count. The fold-specific trend estimator stays frozen across settings. Table~\ref{tab:sensitivity_summary} includes the default and gives metric ranges by factor and retrospective stratum.
+The one-factor study evaluates 19 non-default settings separately on each AC task over three outer folds and seeds 17, 42 and 73. The task- and fold-specific trend estimator stays frozen across settings. Table~\ref{tab:sensitivity_summary} gives the metric ranges by factor, and Supplementary Table~S26 gives the complete grid.
 
 The ACAll launch protocol dated 9 November 2026 records \((\gamma,m,K_{cp},K,d_z)=(2.5,8,15,16,12)\) and a prefix start, stride and count of 30, 20 and 20. The fixed setting's validation RMSEs are 284.19, 253.45 and 266.42 cycles across folds. The historical candidate grid, selection criterion and chronology relative to earlier outer-test results remain unverified.
 
-The 19 non-default ACAll sensitivity settings yield outer-test RMSE of 272.29 to 294.26 cycles overall, 223.91 to 294.14 on ACSim and 294.39 to 339.29 on ACCom. The stratum summaries use the corresponding ACAll fits. Changes to prefix start, stride and cap can also change the sampled evaluation endpoints.
+Across the alternatives, RMSE spans 133.65 to 156.90 cycles on ACSim, 272.29 to 294.26 on ACAll and 238.38 to 279.07 on ACCom. The schedule settings can also change the evaluated endpoints.
 
 \input{sections/strict_v1_sensitivity_table}
 
 \subsubsection{Joint Change-Point and Token-Budget Analysis}
 \label{sec:aep_factorial}
 
-The ACAll joint study crosses \(K_{cp}\in\{8,15,24\}\) with \(K\in\{8,12,16,24,32\}\) at \(\gamma=2.5\), \(m=8\) and \(d_z=12\). Each cell uses the original ACAll fold device partitions, frozen Stage~1 estimator and three seeds. In each fold the minimum device-equal validation RMSE determines the selected pair, breaking ties by smaller \(K_{cp}\), then smaller \(K\). Only that pair produces outer-test predictions for the fold. The two test strata inherit the same selections.
+The ACAll and ACCom joint studies each cross \(K_{cp}\in\{8,15,24\}\) with \(K\in\{8,12,16,24,32\}\) at \(\gamma=2.5\), \(m=8\) and \(d_z=12\). The minimum inner-validation device-equal RMSE selects one pair within each outer fold. Only that pair is evaluated on its outer-test devices. Exact ties prefer the smaller split cap followed by the smaller token budget. The two fitted tasks use their own folds.
 
-The ACAll joint study tests 15 combinations of split limit and token budget on inner validation. At \(K=16\), increasing \(K_{cp}\) from 15 to 24 raises mean development-prefix truncation from zero to 77.8\%. At \(K=32\), every interval fits. Table~\ref{tab:aep_factorial_results} reports held-out results from fold-specific selection by validation RMSE. Overall selected-setting RMSE is 296.79 cycles compared with 272.74 at the fixed settings. The corresponding selected-setting RMSEs are 270.48 on ACSim and 324.75 on ACCom, using the same ACAll fold selections.
-
-For each fold, subtracting row and column means from each validation RMSE and adding the grid mean gives interaction residuals of \(-9.06\) to \(7.80\) cycles on ACAll. These describe departures from additivity.
-
-Tables~\ref{tab:aep_factorial_validation_grids} and~\ref{tab:mandatory_factorial_cells} report the fold-specific validation RMSE and all fold-mean metrics and representation diagnostics.
+On ACCom, increasing \(K_{cp}\) from 15 to 24 at \(K=16\) increases development-prefix truncation from zero to 86.1\%. Raising \(K\) to 32 at 24 splits eliminates truncation. The validation-selected settings attain 245.86 cycles RMSE in ACCom and 296.79 on ACAll. Tables~\ref{tab:aep_factorial_validation_grids} and~\ref{tab:mandatory_factorial_cells} give the complete validation RMSE grids and representation diagnostics.
 
 \input{sections/aep_factorial_results}

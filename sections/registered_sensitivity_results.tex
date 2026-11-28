@@ -1,7 +1,7 @@
 \textsuperscript{*} Registered setting, reused from the formal Full-model comparison. Start and stride are in cycles. Count is the prefix cap per device. Bold and underlined values mark the lowest and second-lowest distinct errors using unrounded means. Rankings are within each task, factor and metric. RMSE intervals use 2,000 physical-device bootstrap replicates.
 \begingroup\small\setlength{\tabcolsep}{5pt}
 \begin{longtable}{@{}llrrrr@{}}
-\caption{Device-equal one-factor sensitivity of the ACAll fits, with held-out predictions partitioned by lifetime (cycles).}\label{tab:registered_sensitivity_supp}\\
+\caption{Device-equal one-factor sensitivity from the three separate AC evaluations (cycles).}\label{tab:registered_sensitivity_supp}\\
 \toprule
 Task & Factor & Value & RMSE [95\% CI] & MAE & P90AE \\
 \midrule
@@ -10,104 +10,6 @@ Task & Factor & Value & RMSE [95\% CI] & MAE & P90AE \\
 Task & Factor & Value & RMSE [95\% CI] & MAE & P90AE \\
 \midrule
 \endhead
-ACAll & \(\gamma\) & 1.5 & \textbf{272.29} [235.57, 311.75] & \underline{228.72} & \textbf{430.79} \\
-ACAll & \(\gamma\) & 2 & 277.84 [239.01, 317.96] & 231.97 & 441.16 \\
-ACAll & \(\gamma\) & 2.5\textsuperscript{*} & \underline{272.74} [235.24, 313.16] & \textbf{228.60} & \underline{435.29} \\
-ACAll & \(\gamma\) & 3 & 280.52 [243.25, 319.62] & 233.06 & 444.71 \\
-ACAll & \(\gamma\) & 3.5 & 279.10 [241.47, 318.56] & 232.81 & 438.74 \\
-\addlinespace
-ACAll & \(m\) & 4 & 292.83 [254.31, 331.73] & 245.93 & 456.19 \\
-ACAll & \(m\) & 8\textsuperscript{*} & \textbf{272.74} [235.24, 313.16] & \textbf{228.60} & \textbf{435.29} \\
-ACAll & \(m\) & 12 & 279.85 [241.01, 321.93] & 230.47 & 447.75 \\
-ACAll & \(m\) & 16 & \underline{277.71} [238.29, 318.53] & \underline{230.29} & \underline{443.62} \\
-\addlinespace
-ACAll & \(K_{cp}\) & 8 & \textbf{272.65} [235.81, 311.22] & \textbf{227.63} & \textbf{427.42} \\
-ACAll & \(K_{cp}\) & 15\textsuperscript{*} & \underline{272.74} [235.24, 313.16] & \underline{228.60} & \underline{435.29} \\
-ACAll & \(K_{cp}\) & 24 & 282.64 [245.41, 322.42] & 232.84 & 453.59 \\
-\addlinespace
-ACAll & \(K\) & 8 & 275.47 [240.23, 312.46] & \textbf{227.41} & \textbf{429.53} \\
-ACAll & \(K\) & 12 & 285.30 [249.53, 321.80] & 237.39 & 448.70 \\
-ACAll & \(K\) & 16\textsuperscript{*} & \textbf{272.74} [235.24, 313.16] & 228.60 & \underline{435.29} \\
-ACAll & \(K\) & 24 & \underline{274.10} [236.46, 313.65] & \underline{228.05} & 439.01 \\
-ACAll & \(K\) & 32 & 279.73 [242.47, 318.33] & 234.49 & 443.89 \\
-\addlinespace
-ACAll & Start & 10 & 292.89 [256.70, 330.83] & 245.09 & 462.20 \\
-ACAll & Start & 30\textsuperscript{*} & \textbf{272.74} [235.24, 313.16] & \textbf{228.60} & \textbf{435.29} \\
-ACAll & Start & 50 & \underline{286.44} [249.00, 325.10] & \underline{240.43} & \underline{446.17} \\
-\addlinespace
-ACAll & Stride & 10 & \underline{282.08} [242.29, 322.42] & \underline{236.60} & \underline{444.78} \\
-ACAll & Stride & 20\textsuperscript{*} & \textbf{272.74} [235.24, 313.16] & \textbf{228.60} & \textbf{435.29} \\
-ACAll & Stride & 40 & 289.44 [253.36, 326.38] & 245.63 & 445.14 \\
-\addlinespace
-ACAll & Count & 10 & \underline{293.96} [258.19, 331.12] & \underline{240.33} & \underline{445.47} \\
-ACAll & Count & 20\textsuperscript{*} & \textbf{272.74} [235.24, 313.16] & \textbf{228.60} & \textbf{435.29} \\
-ACAll & Count & 40 & 294.26 [256.64, 331.78] & 253.66 & 450.76 \\
-\addlinespace
-ACSim & \(\gamma\) & 1.5 & \textbf{229.95} [196.03, 266.18] & \textbf{200.25} & \textbf{353.77} \\
-ACSim & \(\gamma\) & 2 & 241.52 [202.59, 280.68] & 205.51 & 379.64 \\
-ACSim & \(\gamma\) & 2.5\textsuperscript{*} & \underline{235.69} [198.39, 277.32] & \underline{202.39} & \underline{372.11} \\
-ACSim & \(\gamma\) & 3 & 249.05 [212.18, 288.36] & 209.76 & 389.24 \\
-ACSim & \(\gamma\) & 3.5 & 248.20 [207.90, 290.73] & 213.52 & 384.95 \\
-\addlinespace
-ACSim & \(m\) & 4 & 274.44 [238.58, 311.64] & 234.22 & 421.95 \\
-ACSim & \(m\) & 8\textsuperscript{*} & 235.69 [198.39, 277.32] & 202.39 & 372.11 \\
-ACSim & \(m\) & 12 & \textbf{223.91} [191.22, 258.36] & \textbf{188.47} & \textbf{350.68} \\
-ACSim & \(m\) & 16 & \underline{228.56} [193.62, 264.11] & \underline{193.43} & \underline{360.04} \\
-\addlinespace
-ACSim & \(K_{cp}\) & 8 & \underline{240.10} [203.62, 277.94] & 207.07 & \textbf{369.77} \\
-ACSim & \(K_{cp}\) & 15\textsuperscript{*} & \textbf{235.69} [198.39, 277.32] & \underline{202.39} & \underline{372.11} \\
-ACSim & \(K_{cp}\) & 24 & 241.75 [206.34, 283.84] & \textbf{199.65} & 387.70 \\
-\addlinespace
-ACSim & \(K\) & 8 & 239.57 [206.94, 274.37] & \textbf{200.95} & \underline{374.36} \\
-ACSim & \(K\) & 12 & 257.07 [223.00, 292.93] & 218.45 & 398.41 \\
-ACSim & \(K\) & 16\textsuperscript{*} & \textbf{235.69} [198.39, 277.32] & \underline{202.39} & \textbf{372.11} \\
-ACSim & \(K\) & 24 & \underline{239.37} [203.36, 276.70] & 205.53 & 375.51 \\
-ACSim & \(K\) & 32 & 250.15 [213.31, 288.22] & 215.01 & 387.73 \\
-\addlinespace
-ACSim & Start & 10 & 261.32 [226.27, 296.09] & \underline{222.42} & 405.15 \\
-ACSim & Start & 30\textsuperscript{*} & \textbf{235.69} [198.39, 277.32] & \textbf{202.39} & \textbf{372.11} \\
-ACSim & Start & 50 & \underline{259.03} [219.33, 301.55] & 223.08 & \underline{389.78} \\
-\addlinespace
-ACSim & Stride & 10 & \underline{240.09} [201.64, 281.79] & \underline{208.23} & \textbf{368.56} \\
-ACSim & Stride & 20\textsuperscript{*} & \textbf{235.69} [198.39, 277.32] & \textbf{202.39} & \underline{372.11} \\
-ACSim & Stride & 40 & 276.29 [242.31, 312.69] & 241.57 & 406.48 \\
-\addlinespace
-ACSim & Count & 10 & \underline{268.59} [232.51, 306.22] & \underline{217.83} & \underline{419.01} \\
-ACSim & Count & 20\textsuperscript{*} & \textbf{235.69} [198.39, 277.32] & \textbf{202.39} & \textbf{372.11} \\
-ACSim & Count & 40 & 294.14 [252.24, 337.02] & 262.83 & 430.83 \\
-\addlinespace
-ACCom & \(\gamma\) & 1.5 & 317.27 [251.86, 383.02] & 258.98 & 512.62 \\
-ACCom & \(\gamma\) & 2 & 316.42 [249.34, 383.14] & 260.09 & 506.52 \\
-ACCom & \(\gamma\) & 2.5\textsuperscript{*} & \underline{312.12} [247.52, 378.43] & \underline{256.45} & \underline{502.43} \\
-ACCom & \(\gamma\) & 3 & 313.96 [248.58, 380.50] & 257.83 & 503.64 \\
-ACCom & \(\gamma\) & 3.5 & \textbf{311.93} [249.31, 377.26] & \textbf{253.30} & \textbf{495.90} \\
-\addlinespace
-ACCom & \(m\) & 4 & \underline{312.36} [242.12, 383.29] & \underline{258.37} & \textbf{492.57} \\
-ACCom & \(m\) & 8\textsuperscript{*} & \textbf{312.12} [247.52, 378.43] & \textbf{256.45} & \underline{502.43} \\
-ACCom & \(m\) & 12 & 339.29 [272.00, 406.24] & 275.10 & 550.89 \\
-ACCom & \(m\) & 16 & 329.92 [260.83, 398.98] & 269.44 & 532.43 \\
-\addlinespace
-ACCom & \(K_{cp}\) & 8 & \textbf{307.24} [244.01, 371.11] & \textbf{249.49} & \textbf{488.66} \\
-ACCom & \(K_{cp}\) & 15\textsuperscript{*} & \underline{312.12} [247.52, 378.43] & \underline{256.45} & \underline{502.43} \\
-ACCom & \(K_{cp}\) & 24 & 326.10 [266.99, 386.62] & 268.10 & 523.61 \\
-\addlinespace
-ACCom & \(K\) & 8 & 313.63 [254.13, 375.24] & 255.53 & \textbf{488.14} \\
-ACCom & \(K\) & 12 & 315.29 [253.73, 377.26] & 257.51 & \underline{502.14} \\
-ACCom & \(K\) & 16\textsuperscript{*} & 312.12 [247.52, 378.43] & 256.45 & 502.43 \\
-ACCom & \(K\) & 24 & \textbf{311.01} [243.97, 378.63] & \textbf{251.98} & 506.47 \\
-ACCom & \(K\) & 32 & \underline{311.16} [246.33, 376.96] & \underline{255.19} & 503.56 \\
-\addlinespace
-ACCom & Start & 10 & 326.44 [259.51, 392.83] & 269.19 & 522.83 \\
-ACCom & Start & 30\textsuperscript{*} & \textbf{312.12} [247.52, 378.43] & \textbf{256.45} & \textbf{502.43} \\
-ACCom & Start & 50 & \underline{315.57} [252.73, 380.50] & \underline{258.86} & \underline{506.08} \\
-\addlinespace
-ACCom & Stride & 10 & 326.70 [257.89, 396.12] & 266.74 & 525.76 \\
-ACCom & Stride & 20\textsuperscript{*} & \underline{312.12} [247.52, 378.43] & \underline{256.45} & \underline{502.43} \\
-ACCom & Stride & 40 & \textbf{303.42} [236.47, 369.14] & \textbf{249.95} & \textbf{486.20} \\
-\addlinespace
-ACCom & Count & 10 & 320.91 [255.46, 383.77] & 264.22 & \underline{473.59} \\
-ACCom & Count & 20\textsuperscript{*} & \underline{312.12} [247.52, 378.43] & \underline{256.45} & 502.43 \\
-ACCom & Count & 40 & \textbf{294.39} [231.29, 357.96] & \textbf{243.92} & \textbf{471.93} \\
-\bottomrule
+\input{sections/industrial_sensitivity_long_rows}
 \end{longtable}
 \endgroup

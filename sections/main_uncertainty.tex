@@ -1,55 +1,27 @@
 \subsubsection{Device-level uncertainty and paired comparisons}
 \label{sec:device_uncertainty}
 
-For each model, RMSE is computed over the held-out prefixes of each physical device separately for seeds 17, 42 and 73. The three RMSEs are averaged within each device, and each device has equal weight in the task mean. The strongest baseline for each evaluation scope is the model with the lowest device-equal mean RMSE among the ten baselines. Paired comparisons use the same held-out devices and prediction endpoints for both models.
+For each device and model, RMSE is computed separately for seeds 17, 42 and 73, then averaged within device. The comparison weights devices equally and pairs errors from matching test endpoints.
 
 \begin{table}[!htbp]
 \centering
-\caption{Device-level uncertainty and paired RMSE comparisons for ACAll and its retrospective lifetime strata (cycles).}
+\caption{Device-level uncertainty for separately fitted AC predictors (cycles). Holm adjustment uses ten Track~A comparisons in each task.}
 \label{tab:device_uncertainty_main}
 \footnotesize\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lrrr}
 \toprule
-Task & Devices & RMSE [95\% device-bootstrap CI] & Significant paired tests \\
+Task & Devices & RMSE [95\% device-bootstrap CI] & Holm \(p<0.05\) \\
 \midrule
+ACSim & 17 & 143.70 [116.79, 173.76] & 1 / 10 \\
 ACAll & 33 & 272.74 [235.24, 313.16] & 8 / 10 \\
-ACSim & 17 & 235.69 [198.39, 277.32] & 2 / 10 \\
-ACCom & 16 & 312.12 [247.52, 378.43] & 3 / 10 \\
+ACCom & 16 & 254.91 [216.19, 297.22] & 10 / 10 \\
 \bottomrule
 \end{tabular}
-\begin{flushleft}\footnotesize ACSim and ACCom use the same ACAll predictions. The baseline tests within each stratum are exploratory.\end{flushleft}
 \end{table}
 
-\begin{table}[!htbp]
-\centering
-\caption{Device-level paired RMSE comparison against the lowest-RMSE baseline in each evaluation scope. Positive differences favour \DtwoPred. RMSE and paired differences are in cycles.}
-\label{tab:principal_paired_rmse}
-\footnotesize\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & ACAll & ACSim & ACCom \\
-\midrule
-Paired devices & 33 & 17 & 16 \\
-Strongest baseline & PM2FN & PM2FN & TCN\_BiGRU \\
-Mean RMSE, \DtwoPred & \textbf{272.74} & \textbf{235.69} & \textbf{312.12} \\
-Mean RMSE, baseline & \underline{303.00} & \underline{252.39} & \underline{355.80} \\
-Mean paired difference & 30.26 & 16.70 & 43.69 \\
-Median paired difference & 15.66 & 9.59 & 22.13 \\
-95\% CI for mean difference & [0.76, 60.77] & [$-7.52$, 43.30] & [17.98, 78.96] \\
-\DtwoPred{} wins / losses / ties & 21 / 12 / 0 & 10 / 7 / 0 & 13 / 3 / 0 \\
-Wilcoxon $p$ & 0.0424 & 0.3060 & 0.0034 \\
-Holm-adjusted $p$ & 0.0507 & 0.6121 & 0.0269 \\
-\bottomrule
-\end{tabular}
+\input{sections/industrial_paired_table}
 
-\parbox{0.96\textwidth}{\footnotesize ACSim and ACCom partition ACAll outer-test predictions. Their tests are exploratory.}
-\end{table}
-
-For a device $u$, let $\Delta_u$ be the baseline RMSE minus the \DtwoPred{} RMSE. A positive $\Delta_u$ is a \DtwoPred{} win. The paired bootstrap draws devices with replacement, retaining each device's pair of RMSEs, and recomputes the mean paired difference for each of 2,000 samples (seed 20260915). The 2.5th and 97.5th percentiles give a pointwise 95\% confidence interval for the mean paired difference. The task-wide RMSE intervals in Table~\ref{tab:device_uncertainty_main} use the same resampling settings on the device RMSEs.
-
-The exact two-sided Wilcoxon signed-rank test ranks the absolute nonzero differences and uses their signs to test whether the distribution of paired differences is symmetric about zero. Holm adjustment controls the family-wise error rate across the ten ACAll baseline comparisons and separately within each retrospective stratum. The full set of contrasts is reported in the supplementary material.
-
-On ACAll, \DtwoPred{} lowers mean RMSE by 30.26 cycles with a pointwise bootstrap interval of [0.76, 60.77]. The Holm-adjusted signed-rank \(p=0.0507\) falls short of the 0.05 threshold. In the exploratory comparisons, the ACSim interval spans zero (\(p_{\rm Holm}=0.6121\) for PM2FN), and \DtwoPred{} lowers ACCom RMSE by 43.69 cycles against TCN\_BiGRU (\(p_{\rm Holm}=0.0269\)).
+The paired bootstrap resamples physical devices with replacement 2,000 times (seed 20260915). The 2.5th and 97.5th percentiles of the mean baseline-minus-\DtwoPred{} difference give the pointwise interval. The Wilcoxon signed-rank test uses the signs and absolute ranks of the device differences to assess symmetry about zero. Holm adjustment covers the ten contrasts within each fitted task.
 
 Table~\ref{tab:public_uncertainty} reports the corresponding public-benchmark uncertainty and paired RMSE results. On XJTU-SY, \DtwoPred improves device-level RMSE over CNN by 3.89 percentage points (Holm-adjusted \(p=0.0427\)). The other nine XJTU-SY contrasts and all IMS and PRONOSTIA RMSE contrasts have adjusted \(p\geq0.05\). IMS estimates summarise three held-out bearings, while PRONOSTIA and XJTU-SY summarise 16 and 15, respectively. Supplementary Tables~S20 and~S21 provide all three error metrics, confidence intervals, and paired tests.
 

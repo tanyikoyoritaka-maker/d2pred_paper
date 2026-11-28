@@ -1,0 +1,16 @@
+{
+  "minimum": 0.0031693890859358803,
+  "maximum": 2.2742378956370795,
+  "eta_days": 0.17700005417399664,
+  "beta": 2.0,
+  "train_devices": [
+    "Bearing1_1",
+    "Bearing1_2",
+    "Bearing1_5",
+    "Bearing2_2",
+    "Bearing2_6",
+    "Bearing2_7",
+    "Bearing3_2",
+    "Bearing3_3"
+  ]
+}

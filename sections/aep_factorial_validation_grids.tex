@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
 \centering
-\caption{Complete fold-specific ACAll validation RMSE grids for the \(K_{cp}\times K\) factorial analysis (cycles). Each entry averages device-level RMSE over seeds 17, 42, and 73. Bold values identify the setting selected independently within that outer fold.}
+\caption{Complete fold-specific ACAll and ACCom validation RMSE grids for the \(K_{cp}\times K\) factorial analysis (cycles). Each entry averages device-level RMSE over seeds 17, 42, and 73. Bold values identify the setting selected independently within that outer fold.}
 \label{tab:aep_factorial_validation_grids}
 \scriptsize
 \setlength{\tabcolsep}{3.2pt}
@@ -8,18 +8,29 @@
 \toprule
 Task & Outer fold & \(K_{cp}\) $\backslash$ \(K\) & 8 & 12 & 16 & 24 & 32 \\
 \midrule
-ACAll & 0 & 8  & 283.45 & 283.74 & 283.82 & 286.27 & 275.40 \\
+ACAll & 0 & 8 & 283.45 & 283.74 & 283.82 & 286.27 & 275.40 \\
 ACAll & 0 & 15 & 276.46 & \textbf{268.44} & 284.19 & 286.55 & 280.51 \\
 ACAll & 0 & 24 & 280.59 & 288.86 & 279.12 & 287.12 & 286.61 \\
 \midrule
-ACAll & 1 & 8  & 255.16 & 250.97 & 253.79 & 253.35 & 255.20 \\
+ACAll & 1 & 8 & 255.16 & 250.97 & 253.79 & 253.35 & 255.20 \\
 ACAll & 1 & 15 & \textbf{237.75} & 245.11 & 253.45 & 256.62 & 252.74 \\
 ACAll & 1 & 24 & 252.57 & 259.18 & 252.63 & 259.18 & 254.87 \\
 \midrule
-ACAll & 2 & 8  & 278.88 & \textbf{260.41} & 277.55 & 264.04 & 266.32 \\
+ACAll & 2 & 8 & 278.88 & \textbf{260.41} & 277.55 & 264.04 & 266.32 \\
 ACAll & 2 & 15 & 277.17 & 279.69 & 266.42 & 264.68 & 274.62 \\
 ACAll & 2 & 24 & 279.79 & 279.42 & 281.65 & 277.75 & 278.61 \\
 \midrule
+ACCom & 0 & 8 & 209.78 & 198.37 & 206.43 & 199.11 & 199.40 \\
+ACCom & 0 & 15 & 223.14 & 196.02 & 199.58 & 194.07 & 195.35 \\
+ACCom & 0 & 24 & 219.49 & 210.96 & 212.60 & \textbf{193.43} & 200.22 \\
+\midrule
+ACCom & 1 & 8 & 226.88 & 208.41 & 203.70 & 206.06 & 195.73 \\
+ACCom & 1 & 15 & 198.40 & 197.90 & 196.27 & 200.48 & 189.06 \\
+ACCom & 1 & 24 & 189.48 & 197.82 & \textbf{183.98} & 206.21 & 191.91 \\
+\midrule
+ACCom & 2 & 8 & 252.06 & 241.33 & 242.30 & 243.13 & 243.81 \\
+ACCom & 2 & 15 & 260.00 & 228.73 & 238.66 & 234.80 & 236.51 \\
+ACCom & 2 & 24 & 251.68 & 236.76 & 234.65 & \textbf{212.60} & 222.34 \\
 \bottomrule
 \end{tabular}
 \end{table}

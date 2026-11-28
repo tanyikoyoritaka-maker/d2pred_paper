@@ -1,0 +1,23 @@
+\subsubsection{Separate retrospective fits on ACSim and ACCom}
+\label{sec:track_b_separate_strata}
+
+We refit the six scalar controls separately within ACSim and ACCom using the archived stratum-specific training and validation partitions. The 17 ACSim and 16 ACCom held-out devices and their prediction endpoints match the respective ACAll stratum results in Table~\ref{tab:track_b_ac}. The six controls and the eleven archived reference methods in Table~\ref{tab:track_b_separate} use the same device splits within each stratum. The stratum-specific model assignment requires final lifetime, which makes this a retrospective comparison.
+
+\begin{table}[!t]
+\centering
+\caption{Separate retrospective fits on 338 ACSim and 320 ACCom test prefixes. All errors are in cycles. Each column highlights its smallest value in bold and underlines its second-smallest value. The first eleven rows use the frozen stratum-specific predictions.}
+\label{tab:track_b_separate}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Method & \multicolumn{3}{c}{ACSim (17 devices)} & \multicolumn{3}{c}{ACCom (16 devices)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & RMSE & MAE & P90AE & RMSE & MAE & P90AE \\
+\midrule
+\input{sections/track_b_separate_strata_rows}
+\end{tabular*}
+\end{table}
+
+\DtwoPred{} has the lowest observed RMSE, MAE and P90AE in both separate-fit comparisons. On ACSim, its RMSE is 143.70 cycles, compared with 148.27 for the single-token control, the closest comparator by RMSE. On ACCom, the closest comparator is the moving-average control at 284.94 cycles, versus 254.91 for \DtwoPred{}. The ACSim ranking differs from that of the pooled fits in Table~\ref{tab:track_b_ac}, where the moving-average and raw-DI LSTM controls have lower RMSE than \DtwoPred{}. This change in ranking limits the interpretation of the separate fits to the known-lifetime setting.
+
+Within the controls that share an STL trend, binary segmentation gives a higher RMSE than a single residual token on ACSim (157.64 versus 148.27 cycles) and a slightly lower RMSE on ACCom (298.63 versus 299.77 cycles). The relative error of the two residual encodings therefore varies by stratum under this fitting protocol.

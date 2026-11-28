@@ -16,15 +16,7 @@ Task & Stage & Units / total & Prefixes & RMSE & MAE & P90AE & PICP & MPIW & N-M
 Task & Stage & Units / total & Prefixes & RMSE & MAE & P90AE & PICP & MPIW & N-MPIW \\
 \midrule
 \endhead
-ACAll & Early & 33/33 & 205 & 341.43 & 314.90 & 449.30 & 0.816 & 1094.78 & 1.187 \\
-ACAll & Middle & 33/33 & 213 & 211.38 & 195.76 & 277.93 & 0.962 & 995.58 & 1.077 \\
-ACAll & Late & 33/33 & 240 & 185.10 & 173.10 & 244.73 & 1.000 & 847.33 & 0.919 \\
-ACSim & Early & 17/17 & 100 & 255.83 & 232.86 & 340.38 & 0.896 & 1087.11 & 1.167 \\
-ACSim & Middle & 17/17 & 110 & 197.01 & 184.99 & 255.52 & 0.971 & 959.57 & 1.022 \\
-ACSim & Late & 17/17 & 128 & 198.56 & 190.33 & 254.56 & 1.000 & 843.54 & 0.902 \\
-ACCom & Early & 16/16 & 105 & 432.37 & 402.06 & 565.03 & 0.731 & 1102.94 & 1.207 \\
-ACCom & Middle & 16/16 & 103 & 226.64 & 207.20 & 301.74 & 0.954 & 1033.83 & 1.137 \\
-ACCom & Late & 16/16 & 112 & 170.81 & 154.80 & 234.30 & 1.000 & 851.36 & 0.936 \\
+\input{sections/industrial_full_stage_rows}
 IMS & Early & 3/3 & 17 & 22.04 & 21.08 & 27.71 & 0.933 & 62.78 & 0.670 \\
 IMS & Middle & 3/3 & 21 & 20.67 & 19.79 & 25.51 & 0.667 & 62.78 & 0.670 \\
 IMS & Late & 3/3 & 22 & 16.19 & 12.54 & 24.98 & 0.917 & 52.20 & 0.557 \\
@@ -54,15 +46,7 @@ Task & Stage & Baseline & Units & Mean $\Delta$ & Median $\Delta$ & D2Pred wins 
 Task & Stage & Baseline & Units & Mean $\Delta$ & Median $\Delta$ & D2Pred wins & Baseline wins \\
 \midrule
 \endhead
-ACAll & Early & PM2FN & 33 & 32.95 & 22.25 & 23 & 10 \\
-ACAll & Middle & PM2FN & 33 & 2.62 & $-6.06$ & 15 & 18 \\
-ACAll & Late & PM2FN & 33 & 19.93 & $-6.55$ & 13 & 20 \\
-ACSim & Early & PM2FN & 17 & 5.40 & 9.49 & 11 & 6 \\
-ACSim & Middle & PM2FN & 17 & 6.48 & $-3.81$ & 8 & 9 \\
-ACSim & Late & PM2FN & 17 & 38.63 & $-2.14$ & 8 & 9 \\
-ACCom & Early & TCN\_BiGRU & 16 & 54.03 & 36.72 & 14 & 2 \\
-ACCom & Middle & TCN\_BiGRU & 16 & 17.01 & $-8.11$ & 7 & 9 \\
-ACCom & Late & TCN\_BiGRU & 16 & 8.42 & $-6.75$ & 3 & 13 \\
+\input{sections/industrial_stage_pair_rows}
 IMS & Early & TCN\_BiGRU & 3 & 3.95 & $-3.80$ & 1 & 2 \\
 IMS & Middle & TCN\_BiGRU & 3 & $-1.68$ & 5.77 & 2 & 1 \\
 IMS & Late & TCN\_BiGRU & 3 & $-0.57$ & $-5.17$ & 1 & 2 \\
@@ -77,6 +61,6 @@ XJTU-SY & Late & TCN\_BiGRU & 15 & $-0.85$ & $-1.21$ & 6 & 9 \\
 \normalsize
 \setlength{\tabcolsep}{6pt}
 
-On ACSim, \DtwoPred{} lowers mean RMSE against PM2FN by 5.40, 6.48 and 38.63 cycles across Early, Middle and Late. The Late median difference is \(-2.14\) cycles and \DtwoPred{} wins on eight of 17 devices. All stages use the same 17 ACSim devices and the ACAll models.
+In the separate ACCom fit, the mean RMSE gain against KGHM is 86.40 cycles in Early and 32.15 in Late. KGHM achieves lower mean RMSE in Middle. The stage analysis uses seed-averaged forecasts.
 
 The baseline for each task is selected from the aggregate device-equal RMSE comparison reported in the main paper; phase-specific test results do not determine baseline selection. Entries are descriptive device-level paired effects; no phase-wise significance tests are performed. Full per-unit metrics for all eleven architectures are archived in \texttt{stage\_specific\_device\_metrics.csv} and \texttt{stage\_specific\_paired\_baseline\_metrics.csv} in the accompanying result package.

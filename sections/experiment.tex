@@ -5,7 +5,9 @@
 \label{sec:datasets}
 \label{sec:ac_protocol}
 
-ACAll is the primary industrial evaluation of operation-time RUL prediction on archived trajectories. Of the 38 contactors in the loaded accelerated switching tests, 33 met the equipment eligibility rule. Each make-and-break operation is one cycle. Each of the three device-wise folds pools all eligible development devices across both lifetime strata, with 17 devices for fitting, five for checkpoint selection and 11 for held-out testing. Each fold and seed uses one fitted predictor per method for all its held-out devices, with the observed DI as the input. Final lifetime balances the frozen partitions. After prediction, we use final lifetime \(L_u\) to group the same held-out results into ACSim (\(L_u<1000\), 17 devices) and ACCom (\(L_u\geq1000\), 16 devices).
+The industrial evaluation uses low-voltage AC contactors from loaded accelerated switching tests. Each make-and-break operation counts as one cycle. Of the 38 tested devices, 33 met the equipment eligibility rule. The research team describes ACSim as the setting designed for nominally linear degradation and ACCom as the setting with more complex degradation. The frozen evaluation manifest records 17 ACSim devices with observed lifetimes below 1,000 cycles and 16 ACCom devices with lifetimes of at least 1,000 cycles. ACAll comprises all 33 eligible devices.
+
+The three industrial evaluations fit and select models separately, including a separate frozen trend estimator within each task and fold. Each uses three device-wise outer folds and seeds 17, 42 and 73. ACSim and ACCom use their own archived training and validation partitions. ACAll uses 17 training, five validation and 11 test devices per fold. The predictors take the observed DI prefix. The recorded group membership determines which devices enter the separate fits. ACSim also uses its archived initial-stability detector settings (Supplementary Table~S36). Each physical device is held out once within a task, and the task-specific test sets contain 338, 658 and 320 prefixes on ACSim, ACAll and ACCom, respectively. The overlap of devices with ACAll precludes treating the three evaluations as independent cohorts.
 
 The offline AC evaluation starts at cycle 30 with a stride of 20 cycles, includes the final endpoint and retains up to 20 prefixes per device. Each prediction uses DI through its selected endpoint. The public benchmark validation uses 3 IMS, 16 PRONOSTIA and 15 XJTU-SY bearings, with 60, 289 and 134 held-out prefixes, respectively. The preprocessing and models are fitted separately within each dataset's three device-wise outer folds. The Supplementary Material gives the inclusion rules and full partition details.
 
@@ -14,11 +16,15 @@ The offline AC evaluation starts at cycle 30 with a stride of 20 cycles, include
 \label{sec:ac_di}
 \label{sec:benchmark_di}
 
-The research team confirms that an independent historical cohort supplied upstream feature screening, PCA, normalisation and fitting of the proprietary AC Raw-to-DI mapping, which was frozen before the present D2Pred evaluation. Spearman screening used historical-cohort RUL. The audit of the 33 evaluated devices starts from the authorised DI. Supplementary Table~S4 records the provenance and disclosure scope. For the public benchmarks, feature selection, scaling and PCA are fitted on inner-training bearings. PRONOSTIA also includes operating speed and radial load in the DI construction. The same fold-specific scalar DI is supplied to every method.
+The research team confirms that an independent historical cohort supplied upstream feature screening, PCA, normalisation and fitting of the proprietary AC Raw-to-DI mapping, which was frozen before the present D2Pred evaluation. Spearman screening used historical-cohort RUL. The audit of the 33 evaluated devices starts from the authorised DI. Supplementary Table~S4 records the provenance and disclosure scope. For the public benchmarks, feature selection, scaling and PCA are fitted on inner-training bearings. PRONOSTIA also includes operating speed and radial load in the DI construction. The same fold-specific scalar DI is supplied to each Track~A method.
 
 \label{sec:baseline_comparison_protocol}
 \label{sec:comparison_baselines}
+The research team reports that, in preliminary AC contactor experiments, selected published baseline architectures designed for multivariate input yielded lower RUL prediction errors with a scalar DI derived from the AC sensor measurements than with direct multivariate input. This observation motivated the common scalar-DI protocol in Track~A.
+
 Track~A compares ten local baselines and \DtwoPred on matched DI prefixes, endpoints and targets. Each baseline receives a standardised 128-point interpolation of the DI prefix. KGHM serves as a scalar-DI surrogate with level and first-difference inputs. Supplementary Table~S33 documents the implementations. Input and target scales are fitted on inner-training devices, and checkpoints are selected on inner validation. Within each fold, Stage~1 fits the trend estimator for up to 50 epochs and freezes the selected checkpoint. Stage~2 uses the paired DWC and EDC token inputs and trains the predictor for up to 50 epochs with seeds 17, 42 and 73. AEP uses \((\gamma,m,K_{cp},K,d_z)=(2.5,8,15,16,12)\). The Supplementary Material gives the software, optimisation and architecture settings.
+
+Track~B reports four scalar-DI controls using each task's device folds, prediction endpoints and seeds. A single-layer GRU reads the DI at its native prefix length. The three other controls use the same rolling-prefix STL trend and separately encode the residual as a sequence, ordered binary-segmentation tokens or one whole-prefix token. Each fold and seed selects between hidden widths of 16 and 32 by device-equal inner-validation RMSE. Supplementary Tables~S45 and~S46 give the architectures and search settings.
 
 \subsection{Evaluation Metrics}
 \label{sec:metrics}
@@ -29,38 +35,18 @@ RMSE, MAE and P90AE denote root mean squared error, mean absolute error and the 
 \subsection{Controlled Scalar-DI Comparison Results}
 \label{sec:comparison}
 
-On the primary ACAll task, \DtwoPred{} achieves the lowest device-equal RMSE, MAE and P90AE among eleven methods evaluated on the same held-out DI prefixes from 33 contactors (Table~\ref{tab:main_comparison_ac_full}). Relative to PM2FN, the strongest pooled baseline, it reduces RMSE by 9.99\%, MAE by 10.54\% and P90AE by 6.47\%. The reductions extend from average forecast error to the upper tail of absolute errors, which matters when individual RUL estimates inform maintenance timing.
+The largest RMSE advantage of \DtwoPred{} over the closest displayed comparator occurs on ACCom, where the contactor tests represent complex degradation. Among the 15 methods shown, \DtwoPred{} has the lowest device-equal RMSE, MAE and P90AE (Table~\ref{tab:main_comparison_ac_full}). Its RMSE of 254.91 cycles is 14.45\% below KGHM and 14.64\% below binary segmentation, the lowest-RMSE control shown in Track~B. Its P90AE falls from 445.56 to 363.72 cycles against binary segmentation. This reduction in large errors matters when forecast errors could shift an inspection or replacement outside the intended maintenance window.
+
+On ACSim, \DtwoPred{} has an RMSE of 143.70 cycles against 148.27 for the single-token control. On the mixed ACAll cohort, its RMSE is 272.74 cycles against 283.02 for binary segmentation, the closest comparator displayed. Across the complete set of archived controls, simpler predictors remain competitive on ACAll. Among the STL-based controls, ordered binary-segmentation tokens lower RMSE relative to a whole-prefix token on ACAll and ACCom. On ACSim, a whole-prefix token gives the lower error. The two token controls select their encoder widths independently.
 
 \input{sections/main_benchmark_results}
 
-\begin{table}[!htbp]
-\centering
-\caption{Overall and post hoc lifetime-stratum errors from the fixed ACAll outer-test predictions (cycles).}
-\label{tab:acall_posthoc_strata}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrlrrr@{}}
-\toprule
-Subset & Devices & Prefixes & Pooled model & RMSE & MAE & P90AE \\
-\midrule
-ACAll (overall) & 33 & 658 & \DtwoPred & \textbf{272.74} & \textbf{228.60} & \textbf{435.29} \\
- &  &  & PM2FN & \underline{303.00} & \underline{255.53} & \underline{465.42} \\
-\addlinespace
-ACSim, \(L_u<1000\) & 17 & 338 & \DtwoPred & \textbf{235.69} & \textbf{202.39} & \underline{372.11} \\
- &  &  & PM2FN & \underline{252.39} & \underline{226.68} & \textbf{369.26} \\
-\addlinespace
-ACCom, \(L_u\geq1000\) & 16 & 320 & \DtwoPred & \textbf{312.12} & \textbf{256.45} & \textbf{502.43} \\
- &  &  & PM2FN & \underline{356.78} & \underline{286.18} & \underline{567.59} \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{.97\textwidth}
-\footnotesize Prefix counts are per seed. Metrics are computed per device and seed, averaged over the three seeds and then equally over devices. Bold and underline mark the lower and higher error, respectively, between the two pooled predictors for each subset and metric.
-\end{minipage}
-\end{table}
+\paragraph{Observed degradation trajectories}
+To quantify variation about a linear trajectory, we fitted a least-squares line to the authorised DI of each device and calculated the variance of its residuals (Table~\ref{tab:industrial_trajectory_stats}). Over the complete records, median residual variance was 0.376 for ACSim and 0.747 for ACCom. Over the first 300 cycles, the corresponding medians were 0.172 and 0.108. The ordering thus depends on the observation window. The complete-record estimates capture variation across the observed service life, while the common 300-cycle window describes early behaviour over the same number of operations.
 
-The improvement in mean error extends to both retrospective strata under the same pooled prediction protocol. Against PM2FN, \DtwoPred{} lowers RMSE and MAE on ACSim and ACCom, and reduces ACCom P90AE from 567.59 to 502.43 cycles (Table~\ref{tab:acall_posthoc_strata}). On ACSim, P90AE is slightly higher for \DtwoPred{} (372.11 versus 369.26 cycles).
+\input{sections/industrial_diagnostic}
 
+\paragraph{Public-bearing benchmarks}
 On the public bearings, the ranking and the size of the error gap vary across datasets (Table~\ref{tab:main_comparison_public_full}). \DtwoPred{} ranks second in RMSE and MAE on IMS. It ranks seventh in RMSE on XJTU-SY, within one normalised-RUL percentage point of the leading TCN\_BiGRU. On PRONOSTIA, \DtwoPred{} ranks ninth in RMSE and MAE, and its P90AE is the highest of the eleven methods, 7.30 percentage points above DAG\_network.
 
 The IMS average combines markedly different outcomes across three held-out bearings. Against TCN\_BiGRU, \DtwoPred{} has lower RMSE on test-1 Bearing~3 (16.62 versus 28.17), while test-2 Bearing~1 shows the largest deficit (31.47 versus 16.61). On the latter bearing, \DtwoPred{} overestimates RUL by 24.36 percentage points on average, and 63.1\% of the DI observations fall outside the training bearing's DI range. The two methods use the same fold-local DI, so the range shift identifies a challenging fold, while the source of the difference between predictors remains unresolved (Supplementary Tables~S24 and~S25).
@@ -68,46 +54,23 @@ The IMS average combines markedly different outcomes across three held-out beari
 \subsubsection{Device-level uncertainty and paired comparisons}
 \label{sec:device_uncertainty}
 
-Table~\ref{tab:principal_paired_rmse} compares \DtwoPred with the lowest-RMSE baseline for ACAll and each retrospective stratum. Positive paired differences indicate lower RMSE for \DtwoPred on the same device. The 95\% confidence interval for the mean difference uses 2,000 paired physical-device bootstrap replicates (seed 20260915). The two-sided Wilcoxon signed-rank test uses the signs and absolute ranks of nonzero differences to assess symmetry about zero. Holm adjustment covers the ten ACAll contrasts and ten exploratory contrasts within each stratum, adjusted separately. Supplementary Table~S28 gives the full AC RMSE test families.
+Table~\ref{tab:principal_paired_rmse} compares \DtwoPred{} against the lowest-RMSE Track~A baseline in each separately fitted task. The paired device bootstrap resamples 2,000 sets of physical devices (seed 20260915) and estimates a pointwise 95\% confidence interval for the mean RMSE difference. The two-sided Wilcoxon signed-rank test uses the signs and ranks of nonzero differences to assess symmetry about zero. Holm adjustment covers the ten baseline contrasts within each task (Supplementary Table~S28).
 
-\begin{table}[!htbp]
-\centering
-\caption{Device-level paired RMSE comparison against the lowest-RMSE baseline in each evaluation scope. Positive differences favour \DtwoPred. RMSE and paired differences are in cycles.}
-\label{tab:principal_paired_rmse}
-\footnotesize\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & ACAll & ACSim & ACCom \\
-\midrule
-Paired devices & 33 & 17 & 16 \\
-Strongest baseline & PM2FN & PM2FN & TCN\_BiGRU \\
-Mean RMSE, \DtwoPred & \textbf{272.74} & \textbf{235.69} & \textbf{312.12} \\
-Mean RMSE, baseline & \underline{303.00} & \underline{252.39} & \underline{355.80} \\
-Mean paired difference & 30.26 & 16.70 & 43.69 \\
-Median paired difference & 15.66 & 9.59 & 22.13 \\
-95\% CI for mean difference & [0.76, 60.77] & [$-7.52$, 43.30] & [17.98, 78.96] \\
-\DtwoPred{} wins / losses / ties & 21 / 12 / 0 & 10 / 7 / 0 & 13 / 3 / 0 \\
-Wilcoxon $p$ & 0.0424 & 0.3060 & 0.0034 \\
-Holm-adjusted $p$ & 0.0507 & 0.6121 & 0.0269 \\
-\bottomrule
-\end{tabular}
+\input{sections/industrial_paired_table}
 
-\parbox{0.96\textwidth}{\footnotesize ACSim and ACCom partition ACAll outer-test predictions. Their tests are exploratory.}
-\end{table}
-
-The ACAll device-level comparison favours \DtwoPred{} against eight of the ten baselines after Holm adjustment (Supplementary Table~S28). Against PM2FN, RMSE is lower on 21 of 33 devices, with a mean gain of 30.26 cycles and a median gain of 15.66 cycles. The pointwise bootstrap interval for the mean gain is [0.76, 60.77] cycles. The PM2FN signed-rank result lies just above the 0.05 threshold after adjustment (\(p_{\rm Holm}=0.0507\)). In the exploratory stratum comparisons, \DtwoPred{} has lower RMSE on 13 of 16 ACCom devices against TCN\_BiGRU (\(p_{\rm Holm}=0.0269\)), and the ACSim mean-difference interval against PM2FN spans zero. On the public benchmarks, the XJTU-SY comparison with CNN is the sole RMSE contrast that meets the Holm-adjusted threshold (3.89 percentage points, \(p_{\rm Holm}=0.0427\), Supplementary Tables~S20 and~S21).
+On ACCom, \DtwoPred{} lowers device RMSE on 13 of 16 devices relative to KGHM, with a mean gain of 43.06 cycles (95\% CI [17.02, 73.71], Holm-adjusted \(p=0.0229\)). ACSim has a smaller mean gain of 7.14 cycles against KGHM, with a confidence interval that spans zero. On ACAll, the gain over PM2FN averages 30.26 cycles (95\% CI [0.76, 60.77], Holm-adjusted \(p=0.0507\)). On the public benchmarks, the XJTU-SY comparison with CNN is the sole RMSE contrast that meets the Holm-adjusted 0.05 threshold (Supplementary Tables~S20 and~S21).
 
 \subsubsection{Prediction-interval reliability}
 \label{sec:interval_reliability}
 
-The validation-residual empirical uncertainty bands use the 0.95 quantile of absolute validation errors after seed ensembling, estimated per dataset, fold and model. ACAll coverage is similar by prefix (0.929) and by device (0.928). With the same fold radii, equal-device coverage is 0.961 on ACSim and 0.894 on ACCom. The Early stage on ACAll has the lowest coverage (0.816) and the widest mean band (1,094.78 cycles). Coverage reaches 1.000 on the sampled Late prefixes as mean width falls to 847.33 cycles. The largest coverage shortfall therefore occurs when more lead time is available for maintenance. Equal-device coverage also falls below 0.95 on the three public benchmarks. Supplementary Tables~S12, S18, S22 and S29 give the full band results. The validation devices also support checkpoint selection.
+Validation-residual empirical uncertainty bands use each separately fitted task's fold-specific 0.95 quantile of absolute validation-ensemble errors. Equal-device coverage is 0.790 for ACSim, 0.928 for ACAll and 0.919 for ACCom, with mean clipped widths of 432.11, 972.42 and 790.84 cycles, respectively. ACSim has the largest shortfall and the lowest Early-stage coverage (0.686). Equal-device coverage also falls below 0.95 on all three public benchmarks. Supplementary Tables~S12, S18, S22 and S29 give the band results. The validation devices also support checkpoint selection.
 
 \subsubsection{Stage-specific point-prediction performance}
 \label{sec:stage_point_results}
 
-The largest stage-specific RMSE gain against PM2FN occurs in Early, when more operating life is available for maintenance planning. The gain averages 32.95 cycles (8.8\%), with lower RMSE on 23 of 33 ACAll devices (Supplementary Table~S30). All 33 devices contribute at each stage. The decline in \DtwoPred{} RMSE from 341.43 cycles in Early to 185.10 in Late accompanies a decrease in the RUL targets as the devices approach failure (Table~\ref{tab:main_stage_point_errors}).
+The ACCom results show the largest improvement when more operating life remains. In Early, \DtwoPred{} lowers device-equal RMSE from 343.19 to 256.78 cycles relative to KGHM, with lower error on 12 of 16 devices. More accurate forecasts at this stage can help prioritise inspections and plan replacement before failure. The gain averages 32.15 cycles in Late, while KGHM has lower mean RMSE in Middle by 12.59 cycles. On ACSim, the largest mean gain against KGHM occurs in Late (49.20 cycles). On ACAll, the Early-stage RMSE gain over PM2FN is 32.95 cycles, with lower RMSE on 23 of 33 devices. The stage comparison uses seed-averaged forecasts and equal device weights (Table~\ref{tab:main_stage_point_errors} and Supplementary Table~S30).
 
-In the exploratory lead analysis, \DtwoPred{} produces at least one sampled forecast within 100 cycles of true RUL with 400 or more cycles remaining on 24 of 31 eligible devices (77.4\%). PM2FN meets the same condition on 20 devices (64.5\%). At the same lead and a 300-cycle tolerance, both models reach 29 devices (Supplementary Table~S40).
+The lead-time analysis checks whether at least one sampled estimate meets the error tolerance while sufficient life remains. At a 400-cycle minimum lead and a 100-cycle tolerance, \DtwoPred{} and KGHM meet the criterion on 10 of 15 eligible ACSim devices each. On ACCom, the counts are 14 of 16 for \DtwoPred{} and 16 of 16 for KGHM. On ACAll, \DtwoPred{} meets the criterion on 24 of 31 devices and PM2FN on 20 of 31. Supplementary Table~S40 reports the full set of illustrative lead and tolerance combinations.
 
 \begin{table}[!htbp]
 \centering
@@ -118,18 +81,7 @@ In the exploratory lead analysis, \DtwoPred{} produces at least one sampled fore
 \toprule
 Task & Stage & Devices / total & RMSE & MAE & P90AE \\
 \midrule
-ACAll & Early & 33/33 & 341.43 & 314.90 & 449.30 \\
- & Middle & 33/33 & 211.38 & 195.76 & 277.93 \\
- & Late & 33/33 & 185.10 & 173.10 & 244.73 \\
-\addlinespace
-ACSim & Early & 17/17 & 255.83 & 232.86 & 340.38 \\
- & Middle & 17/17 & 197.01 & 184.99 & 255.52 \\
- & Late & 17/17 & 198.56 & 190.33 & 254.56 \\
-\addlinespace
-ACCom & Early & 16/16 & 432.37 & 402.06 & 565.03 \\
- & Middle & 16/16 & 226.64 & 207.20 & 301.74 \\
- & Late & 16/16 & 170.81 & 154.80 & 234.30 \\
-\addlinespace
+\input{sections/industrial_point_stage_rows}
 IMS & Early & 3/3 & 22.04 & 21.08 & 27.71 \\
  & Middle & 3/3 & 20.67 & 19.79 & 25.51 \\
  & Late & 3/3 & 16.19 & 12.54 & 24.98 \\
@@ -163,25 +115,27 @@ In the held-out prefix of Unit~25, the DWC follows the broad decline and subsequ
 \subsection{Ablation Experiments}
 \label{sec:ablation}
 
-Table~\ref{tab:main_ablation_full} reports the Full model and all eight ablations fitted on ACAll, with the same folds, endpoints, seeds and device weighting as the main comparison. The ACSim and ACCom columns group each variant's held-out predictions by final lifetime. The supplement specifies the controls and reports paired RMSE differences against the Full model.
+The eight ablations share each task's folds, prediction endpoints and seeds (Table~\ref{tab:main_ablation_full}). The full \DtwoPred{} ranks first or second in eight of nine task--metric combinations and remains within 3.7\% of the lowest RMSE in every task. The largest RMSE penalty from removing EDC occurs on ACCom, where RMSE rises by 44.56 cycles.
+
+On ACSim, the EDC-only predictor retains the frozen decomposition and mean-pools the encoded EDC tokens without DWC guidance. Its RMSE and P90AE fall from 143.70 to 138.99 and from 224.69 to 195.32 cycles, respectively. The full predictor has the lowest MAE at 120.83 cycles. In this nominally linear degradation setting, the residual tokens may capture departures relevant to large forecast errors with little additional benefit from a separate trend predictor.
+
+On ACAll, the DWC-only predictor lowers mean RMSE from 272.74 to 267.45 cycles. A retrospective breakdown of these same ACAll fits explains the aggregate change. Removing EDC lowers mean RMSE by 23.18 cycles on the 17 ACSim devices and raises it by 13.71 on the 16 ACCom devices. The trend alone may carry much of the predictive information on the ACSim devices in this mixed fit. The opposite direction on ACCom devices illustrates the value of retaining a residual channel for more complex histories.
+
+On ACCom, fixed branch averaging retains DWC and EDC, mean-pools the encoded EDC tokens and averages the two branch predictions. It lowers RMSE and MAE to 246.00 and 211.36 cycles. The simpler readout may favour lower average errors with the available training devices. The full model gives the lower P90AE (363.72 versus 369.76 cycles). On ACAll, averaging also lowers P90AE, with higher RMSE and MAE. The paired 95\% bootstrap intervals for the three RMSE improvements span zero (Supplementary Table~S44).
+
+At the same one-token budget, using raw DI in both channels yields more error than decomposing DI before encoding. The ACCom RMSE difference is 65.87 cycles (338.08 versus 272.21). Within the decomposed model, replacing the ordered AEP tokens with one whole-prefix token raises mean RMSE across the three tasks, with the largest increase on ACCom (17.31 cycles). Ordered tokens preserve the timing and local statistics of successive residual intervals as the observed history grows.
 
 \input{sections/main_ablation_results}
-
-The largest RMSE increase among the ACAll ablations occurs when learned trend fusion is replaced with equal weights. RMSE increases from 272.74 to 348.97 cycles (\(p_{\rm Holm}=0.0035\)). Removing either the Wiener mean candidate or rolling-prefix STL raises RMSE. Feeding the DI directly to both branches raises RMSE by 32.74 cycles (\(p_{\rm Holm}=0.0394\)), and removing the DWC branch raises it by 53.19 cycles (\(p_{\rm Holm}=0.0291\)). These controls support the construction and use of the DWC for prediction in the pooled evaluation (Supplementary Table~S44).
-
-The EDC branch affects mean error differently in the two retrospective strata. Removing it lowers mean RMSE by 23.18 cycles on ACSim and raises it by 13.71 cycles on ACCom. The pooled ablation-minus-Full difference is \(-5.29\) cycles with a paired bootstrap interval of \([-19.72,8.07]\). Replacing AEP with a single token increases mean RMSE more on ACCom than on ACSim (16.55 versus 1.06 cycles), with both paired intervals spanning zero. Fixed branch averaging also raises pooled RMSE by 5.96 cycles while lowering P90AE from 435.29 to 426.39.
 
 \subsection{Hyperparameter Sensitivity}
 \label{sec:aep_sensitivity}
 \label{sec:aep_factorial}
 
-The registered configuration achieves 272.74 cycles RMSE on ACAll, within 0.46 cycles of the lowest observed RMSE across the 19 alternatives in the one-factor study (Table~\ref{tab:main_one_factor}). Its token budget accommodates all candidate intervals at the registered split limit. Some settings affect the strata more strongly than the pooled mean. Increasing the minimum segment length from 8 to 12 cycles reduces ACSim RMSE from 235.69 to 223.91 and raises ACCom RMSE from 312.12 to 339.29, for a pooled increase of 7.11 cycles. Changes to prefix start, stride and cap also change which endpoints can contribute to the error estimates. Supplementary Table~S26 gives device-bootstrap intervals. The chronology of selecting the registered settings relative to earlier outer-test evaluations remains unverified.
+The single-factor study fits 19 alternatives per industrial task and keeps each task's trend estimator frozen (Table~\ref{tab:main_one_factor}). Across the alternatives, RMSE ranges from 133.65 to 156.90 cycles on ACSim, 272.29 to 294.26 on ACAll and 238.38 to 279.07 on ACCom. In ACCom, changing the split cap from 15 to 24 reduces RMSE from 254.91 to 238.38 cycles at the unchanged token budget of 16. The separate factorial grid analyses the resulting effects of segmentation depth and truncation. Varying the start, stride or prefix cap also changes the evaluated endpoints. The registry records the default values, while the historical chronology of their selection relative to earlier outer-test results remains unverified (Supplementary Table~S26).
 
 \input{sections/main_one_factor_results}
 
-The joint validation grid covers 15 combinations of the split limit and token budget. At \(K=16\), increasing \(K_{cp}\) from 15 to 24 changes mean development-prefix truncation from zero to 77.8\%. With \(K_{cp}=24\), increasing \(K\) to 32 eliminates truncation, while mean validation RMSE rises from 271.13 to 273.36 cycles. In this comparison, retaining more intervals coincides with higher validation error (Supplementary Tables~S38 and~S42).
-
-The registered configuration also yields lower held-out RMSE overall and in both lifetime strata than the fold-specific pairs selected by validation RMSE. On ACAll, the corresponding RMSEs are 272.74 and 296.79 cycles (Table~\ref{tab:aep_factorial_results}). The difference is largest on ACSim, whose held-out predictions use the same pooled fold selections.
+The joint validation study evaluates all 15 \(K_{cp}\times K\) combinations separately on ACCom and ACAll. On ACCom, at \(K=16\), increasing the split cap from 15 to 24 increases average development-prefix truncation from zero to 86.1\%. At \(K_{cp}=24\), increasing the token budget from 16 to 24 lowers mean validation RMSE from 210.41 to 204.08 cycles and reduces truncation to 78.8\%. At \(K=32\), truncation disappears and mean validation RMSE is 204.82 cycles. The per-fold selection improves held-out RMSE from 254.91 to 245.86 cycles on ACCom and yields 296.79 versus 272.74 on ACAll (Table~\ref{tab:aep_factorial_results} and Supplementary Tables~S17 and~S38).
 
 \input{sections/aep_factorial_results}
 
@@ -190,9 +144,9 @@ The registered configuration also yields lower held-out RMSE overall and in both
 
 On 658 held-out ACAll prefixes, batch-one processing from in-memory authorised DI to the three-seed RUL output averaged 201.60~ms (P95 467.37~ms, maximum 640.33~ms) on an Intel Xeon Gold 5317 and an NVIDIA RTX 2080 Ti. The CPU constructs the candidates, extracts EDC and runs AEP. The GPU evaluates frozen trend fusion and the predictors. Decomposition accounts for 94.1\% of mean latency, and predictor forwards with output readout average 8.12~ms. Median delay rises from 78.45~ms at 30--250 cycles to 458.11~ms at 1001--1745 cycles. With the registered span and split bounds, rolling-prefix STL and AEP each take \(O(\tau)\) time per query. Refitting STL at every cycle through \(N\) accumulates \(O(N^2)\) work. The measured increase makes the longest scheduled prefixes important when checking a deployment deadline (Supplementary Tables~S31--S35 and~S41).
 
+\input{sections/track_b_results}
+
 \subsection{Discussion and Limitations}
 \label{sec:discussion}
 
-The long-lifetime devices account for 71.6\% of the summed paired RMSE improvement against PM2FN. With equal device weighting, this concentration explains how the overall mean can improve by 30.26 cycles while PM2FN still has lower RMSE on 12 of 33 devices. On ACSim, the mean gain is 5.40 cycles in Early and 6.48 in Middle. In Late the mean gain is 38.63 cycles, while the median difference is \(-2.14\) cycles and \DtwoPred{} wins on eight of 17 devices. The Late mean therefore reflects larger gains on a minority of short-lifetime devices (Supplementary Tables~S30 and~S39).
-
-ACAll evaluates operation-time forecasts offline from authorised DI. Stage and lead-time results use completed trajectories. Track~A compares local scalar-DI architectures with different fitting objectives and capacities. The public evaluations use independent fits within each dataset, and the three held-out IMS bearings limit statistical inference. The validation data also inform checkpoint selection, and the empirical bands show undercoverage. Deployment timing depends on acquisition and Raw-to-DI costs on the target hardware and on the installation's response deadline. DWC and EDC are implementation labels for the statistical gradual-trend and residual-variation components, respectively. No direct physical wear, disturbance-event, or root-cause interpretation is assumed. Independent sensor measurements and disturbance annotations would support tests of event discovery and root-cause analysis.
+\input{sections/industrial_discussion}

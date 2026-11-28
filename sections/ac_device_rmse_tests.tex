@@ -1,5 +1,5 @@
 \begin{longtable}{@{}llrrrrr@{}}
-\caption{Two-sided device-level Wilcoxon signed-rank tests for every AC baseline on RMSE. Positive mean differences favor D2Pred. Holm correction covers ten contrasts in each scope. The lifetime-stratum results are exploratory.}\label{tab:supp_ac_rmse_tests}\\
+\caption{Two-sided device-level Wilcoxon signed-rank tests for every AC baseline on RMSE. Positive mean differences favour D2Pred. Holm correction covers ten contrasts in each scope. Each task uses its own fitted predictors.}\label{tab:supp_ac_rmse_tests}\\
 \toprule
 Task & Baseline & $n$ & Mean $\Delta$ & $W$ & $p$ & Holm $p$ \\
 \midrule
@@ -9,35 +9,5 @@ Task & Baseline & $n$ & Mean $\Delta$ & $W$ & $p$ & Holm $p$ \\
 Task & Baseline & $n$ & Mean $\Delta$ & $W$ & $p$ & Holm $p$ \\
 \midrule
 \endhead
-ACAll & ATCN & 33 & 73.76 & 96.0 & 0.0006 & 0.0042 \\
-ACAll & Attn\_ResDSCNN & 33 & 46.54 & 156.0 & 0.0253 & 0.0507 \\
-ACAll & CNN & 33 & 43.85 & 123.0 & 0.0040 & 0.0136 \\
-ACAll & DAG\_network & 33 & 35.78 & 117.0 & 0.0027 & 0.0136 \\
-ACAll & KGHM & 33 & 47.54 & 73.0 & 0.0001 & 0.0007 \\
-ACAll & MDFA & 33 & 40.13 & 120.0 & 0.0033 & 0.0136 \\
-ACAll & PM2FN & 33 & 30.26 & 167.0 & 0.0424 & 0.0507 \\
-ACAll & SBi\_Transformer & 33 & 71.44 & 27.0 & 0.0000 & 0.0000 \\
-ACAll & TCN\_BiGRU & 33 & 43.57 & 96.0 & 0.0006 & 0.0042 \\
-ACAll & Transformer & 33 & 65.06 & 75.0 & 0.0001 & 0.0008 \\
-ACSim & ATCN & 17 & 88.71 & 29.0 & 0.0232 & 0.1626 \\
-ACSim & Attn\_ResDSCNN & 17 & 39.28 & 56.0 & 0.3529 & 0.6121 \\
-ACSim & CNN & 17 & 21.98 & 46.0 & 0.1594 & 0.4781 \\
-ACSim & DAG\_network & 17 & 22.55 & 31.0 & 0.0305 & 0.1626 \\
-ACSim & KGHM & 17 & 34.34 & 12.0 & 0.0011 & 0.0107 \\
-ACSim & MDFA & 17 & 29.92 & 28.0 & 0.0202 & 0.1613 \\
-ACSim & PM2FN & 17 & 16.70 & 54.0 & 0.3060 & 0.6121 \\
-ACSim & SBi\_Transformer & 17 & 71.97 & 16.0 & 0.0026 & 0.0232 \\
-ACSim & TCN\_BiGRU & 17 & 43.47 & 37.0 & 0.0638 & 0.2553 \\
-ACSim & Transformer & 17 & 49.69 & 29.0 & 0.0232 & 0.1626 \\
-ACCom & ATCN & 16 & 57.87 & 20.0 & 0.0110 & 0.0769 \\
-ACCom & Attn\_ResDSCNN & 16 & 54.25 & 29.0 & 0.0443 & 0.1772 \\
-ACCom & CNN & 16 & 67.09 & 22.0 & 0.0155 & 0.0930 \\
-ACCom & DAG\_network & 16 & 49.83 & 29.0 & 0.0443 & 0.1772 \\
-ACCom & KGHM & 16 & 61.57 & 24.0 & 0.0214 & 0.1070 \\
-ACCom & MDFA & 16 & 50.97 & 33.0 & 0.0739 & 0.1772 \\
-ACCom & PM2FN & 16 & 44.67 & 34.0 & 0.0833 & 0.1772 \\
-ACCom & SBi\_Transformer & 16 & 70.89 & 0.0 & 0.0000 & 0.0003 \\
-ACCom & TCN\_BiGRU & 16 & 43.69 & 14.0 & 0.0034 & 0.0269 \\
-ACCom & Transformer & 16 & 81.40 & 10.0 & 0.0013 & 0.0118 \\
-\bottomrule
+\input{sections/industrial_wilcoxon_rows}
 \end{longtable}

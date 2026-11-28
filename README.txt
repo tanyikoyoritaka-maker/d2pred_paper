@@ -2,15 +2,16 @@ D2Pred Final Source Package
 Engineering Applications of Artificial Intelligence (EAAI)
 
 Frozen release
-D2Pred-EAAI-experimental-findings-2026-11-24-source-r6
+D2Pred-EAAI-ablation-interpretation-2026-11-26-source-r15
 Industrial experimental release strict_two_stage_v1
 Public benchmark release public_release_v2_20261112
 
-ACAll is the fitted industrial task. ACSim and ACCom are lifetime strata
-of its held-out predictions. See acall_stratification_audit.md.
-Main Tables 7-9 give ablation, one-factor and joint sensitivity results.
-Supplementary Table S44 gives paired ablation contrasts. The main
-experiments section discusses the frozen results and their scope.
+ACSim, ACAll and ACCom are separately fitted AC evaluations. ACAll covers
+the 33 eligible devices from the two groups. The authorised DI trajectory
+characterisation, trial-membership evidence and independent industrial
+metrics are in industrial_evidence/. Main Table 2 reports 15 scalar-DI methods across the three AC evaluations.
+The companion archive records all six fitted Track B scalar controls. Table 10 reports the native-input PRONOSTIA comparison. The previous pooled-reporting
+analyses are retained as historical replay records in device_rmse_audit/.
 
 Build environment
 Tectonic 0.17.0, XeTeX engine, LaTeX2e 2021-11-15 patch level 1,
@@ -44,12 +45,14 @@ Directory structure
   device_rmse_audit/                 Device-level results and paired statistics
   calibration_audit/                 Interval reconstruction summaries and script
   computational_measurements/         Timing records and replay script
+  track_b/                           Comparator training scripts and run evidence
+  industrial_evidence/               Separate industrial results and DI statistics
   source_package_manifest.json        Release provenance and per-file hashes
   SHA256SUMS                         SHA-256 verification list
 
 Figures 1–4 follow the main manuscript order. new_figure.pdf aliases the
 current Figure_1.pdf for compatibility. The decomposition comparison and the
-relative-RMSE figure appear as Supplementary Figures S1 and S2. The current
+relative-RMSE figure appear as Supplementary Figures S1 and S2. Figure S2 compares the independently fitted industrial sensitivities. The current
 IMS diagnostic is in sections/diagnostic_supplement.tex.
 
 Checksum verification
@@ -65,7 +68,8 @@ PyTorch 2.6.0+cu124, CUDA 12.4, and statsmodels 0.14.4 where applicable.
 Rebuild Figure S1 with python figure_source/plot_decomposition.py.
 Rebuild Figure S2 with python figure_source/plot_sensitivity.py. The experimental replay utilities
 require the corresponding frozen experiment archives. Industrial replays
-begin with authorised scalar DI.
+begin with authorised scalar DI. See track_b/README.md for the new fits,
+upstream author-code commit and result replay instructions.
 
 Anonymous review release
 This local Git worktree is prepared for anonymous publication. The README

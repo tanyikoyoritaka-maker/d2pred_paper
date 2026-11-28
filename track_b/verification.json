@@ -1,0 +1,34 @@
+{
+  "full_search_fits": {
+    "scalar": 108,
+    "pm2fn_native": 36,
+    "weibull_official": 18,
+    "ACSim": 108,
+    "ACCom": 108
+  },
+  "separate_stratum_tasks": {
+    "ACSim": {
+      "devices": 17,
+      "prefixes": 338,
+      "frozen_reference_models": 11,
+      "heldout_endpoints_match_pooled_stratum": true,
+      "di_table_sha256": "af5da6cea431e83f2f4f80ba5db7f3e2a039e0e5b2bbdb590c78b45b09e4a164",
+      "fold_manifest_sha256": "f594bf948390ae2f47e8d5581601e30de0450909b3531b5e34d45be9329e906e"
+    },
+    "ACCom": {
+      "devices": 16,
+      "prefixes": 320,
+      "frozen_reference_models": 11,
+      "heldout_endpoints_match_pooled_stratum": true,
+      "di_table_sha256": "d01b2d78aabf13cc054aabee1a50e6c3fcd2768f73ea24bcbdbe9ee1f8a59c6d",
+      "fold_manifest_sha256": "861c72abee6752e2a9d74c3accc786fa5cf0a53a96a4fcd31f2551ce533b0a0c"
+    }
+  },
+  "pm2fn_pilot_fits_repeated": 18,
+  "acall_heldout_devices": 33,
+  "acall_heldout_prefixes": 658,
+  "pronostia_heldout_bearings": 16,
+  "pronostia_heldout_prefixes": 289,
+  "original_weibull_checkpoint_metrics": 10,
+  "original_weibull_replay_max_abs_difference": 4.773711009042891e-06
+}

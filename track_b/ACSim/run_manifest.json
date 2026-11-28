@@ -1,0 +1,65 @@
+{
+  "task": "scalar",
+  "ac_task": "ACSim",
+  "stratum_input_verification": {
+    "di_table_sha256": "af5da6cea431e83f2f4f80ba5db7f3e2a039e0e5b2bbdb590c78b45b09e4a164",
+    "fold_manifest_sha256": "f594bf948390ae2f47e8d5581601e30de0450909b3531b5e34d45be9329e906e",
+    "devices": 17,
+    "test_prefixes": 338
+  },
+  "smoke": false,
+  "seeds": [
+    17,
+    42,
+    73
+  ],
+  "candidates": {
+    "lstm": [
+      16,
+      32
+    ],
+    "gru": [
+      16,
+      32
+    ],
+    "moving_average": [
+      16,
+      32
+    ],
+    "stl": [
+      16,
+      32
+    ],
+    "binary_segmentation": [
+      16,
+      32
+    ],
+    "one_token": [
+      16,
+      32
+    ]
+  },
+  "candidate_axis": "hidden width",
+  "selection_metric": "mean of inner-validation device-level RMSE",
+  "python": "3.11.15",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "statsmodels": "0.14.4",
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "script_sha256": "5d167b66f804dfefd7ccadd1c9106662eb130df6fcf52ac442bc7acaa4be7e9b",
+  "inputs": {
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/folds.json": "707e7d3637c5b51fe4f209d9e621b7fd3f4b17d96a217e7a8355c52bc9c6d83b",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/cache/outer_fold_0_rows.pt": "7504500613d665b4c68ca324893d3e6dab02e3e27d2625b7fd10f6e88e71b172",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/cache/outer_fold_1_rows.pt": "60902d65e9141b514b54ac8cf83ca0c270cba9cd9abaf84cd893fb44674917cb",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/cache/outer_fold_2_rows.pt": "f4a2f8fde60ef6fc6a56f389206ddf17f6967d8fab04316e01134c85a71698d4",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/strict_two_stage_manifest.json": "5060f7ab23c8581367983eb371c98b6a3ee3da20ce05147a47160978d1f09ca5",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/summary_metrics.csv": "372516b04b3fc9dabd84f426e4cfe18576aaecf4bd34f12f47a7a7d966827cb5",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/test_predictions.csv": "db2c7099ecac710581d4864222e6372daf1baf1fa37c8bd681c9a96af897479c",
+    "d2pred_code_store/results/two_stage_strict_v1/main_comparison/ACSim/validation_predictions.csv": "0b095e0ab080b5365a4f51a99ce847726848cca689dc1d633f8eabe526c769a8",
+    "d2pred_code_store/data/DI/DI_df.csv": "cc32bbd6e0f3cb7f2e30422dacb821fb13eb2b2bb0b13956cf138a1651d1dd82",
+    "d2pred_code_store/src/analysis/causal_decomposition.py": "4d2c63baf78377fc1a39e1691dc486a0b07ceba63f45d73fa6c4d47fa91cf852",
+    "d2pred_code_store/src/analysis/ac_cpm_core.py": "c382922d00729db441d4f5f30238cd64b65cd26cac19b782beeb2b2cd62cd976"
+  }
+}

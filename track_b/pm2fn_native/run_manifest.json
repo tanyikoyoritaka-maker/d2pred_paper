@@ -1,0 +1,36 @@
+{
+  "task": "native",
+  "smoke": false,
+  "seeds": [
+    17,
+    42,
+    73
+  ],
+  "candidates": {
+    "pm2fn_native": [
+      0.001,
+      0.0003,
+      3e-05,
+      1e-05
+    ]
+  },
+  "candidate_axis": "Adam learning rate",
+  "selection_metric": "mean of inner-validation device-level RMSE",
+  "python": "3.11.15",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "torch": "2.6.0+cu124",
+  "cuda": "12.4",
+  "statsmodels": "0.14.4",
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "script_sha256": "3b8d926970f83985f5ac409d3cff891ddf9777fc455e1af117b8bec6b8e7e522",
+  "inputs": {
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/folds.json": "cc5fb7230aa270cfce457001ec0fc276d98a7398e50873ef01bc718df0248843",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/runs/pronostia/cache/outer_fold_0_rows.pt": "d093fea3cb441acb175dab003c2a20d9895d61f84764413f9bc608a62b476b4b",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/runs/pronostia/cache/outer_fold_1_rows.pt": "5f8d0f915dbf336923f07199a73b54e2bc273f50e45178ec68494193ec6e9880",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/runs/pronostia/cache/outer_fold_2_rows.pt": "f9b0be88e4c741a2bb1ab923bc85c06b92faa1005b163c59371ce6159cef45ab",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/predictions/test_predictions.csv": "367bb0f35f100393a34bac5b635aef52a25dd683f7b84edf5ee0bd38efb25580",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/predictions/validation_predictions.csv": "9e83746dee137d0fc1777f3717427fe13e107d2eb8358ae8425dfb777f886c94",
+    "d2pred_code_store/results/public_benchmark_strict_v1/public_release_v2_20261112/source_runs/public_benchmark_strict_v1_pronostia_condition_run_20261111/raw_features/pronostia.csv": "f9d0cda482d7c5a48381c44dd5df18fab3ea0a93ca36c0c46bf05485f53100dc"
+  }
+}
