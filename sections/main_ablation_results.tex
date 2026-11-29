@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
 \centering
-\caption{Full model and eight component ablations fitted separately in the three AC evaluations (cycles).}
+\caption{Component ablation study of \DtwoPred{} across simple (ACSim), mixed-fleet (ACAll), and complex (ACCom) industrial evaluations (operation cycles).}
 \label{tab:main_ablation_full}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -12,5 +12,5 @@ Variant & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACAll (33)} & \mul
 \midrule
 \input{sections/industrial_ablation_rows}
 \end{tabular*}
-\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underline mark the lowest and second-lowest distinct unrounded errors within each scope and metric. Each column uses its task's frozen runs. Trend fusion estimates DWC. Attention fusion combines the predictor channels.\end{minipage}
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underlined values mark the lowest and second-lowest errors within each regime and metric. Trend fusion estimates the gradual wear component (DWC); attention fusion combines the wear and shock channels.\end{minipage}
 \end{table}

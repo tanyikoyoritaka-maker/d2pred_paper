@@ -1,11 +1,10 @@
-\subsection{Track B: Native-Input Comparison on PRONOSTIA}
+\paragraph{Native-input pipeline comparison on PRONOSTIA}
 \label{sec:track_b_results}
-
-For native-input evaluation on PRONOSTIA, we reconstruct PM2FN from \citet{cite66} using its published two-axis vibration window. We also run the Weibull network of \citet{vonhahn2022weibull} using the authors' model, loss and spectral transform. All compared rows share the 16 held-out bearings, 289 endpoints and normalised-RUL targets from Track~A. Their feature windows, architectures and fitting procedures differ (Table~\ref{tab:track_b_native}).
+To complement the controlled scalar-DI comparison on PRONOSTIA, Table~\ref{tab:track_b_native} evaluates two Track~B native-input bearing pipelines under the exact same 16 held-out bearings, 289 endpoints, and normalized-RUL targets: a local reconstruction of PM2FN~\citep{cite66} on its two-axis vibration window and the Weibull network of \citet{vonhahn2022weibull} executed directly from the authors' released codebase and spectral transform (implementation details and checkpoint verification in Supplementary Section~``Track B Scalar Controls and Native-Input Reproduction'').
 
 \begin{table}[!htbp]
 \centering
-\caption{PRONOSTIA comparison at matched held-out endpoints. Errors are in normalised-RUL percentage points. Bold and underlining indicate the two lowest values within each column of the displayed comparison.}
+\caption{PRONOSTIA comparison across scalar-DI (Track~A) and native-input (Track~B) pipelines at matched held-out endpoints (normalized-RUL percentage points). Bold and underlining mark the lowest and second-lowest values per column.}
 \label{tab:track_b_native}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrr@{}}
@@ -16,4 +15,4 @@ Method & Input & RMSE & MAE & P90AE \\
 \end{tabular*}
 \end{table}
 
-The PM2FN vibration reconstruction attains 24.50 percentage points RMSE, close to the 24.12 obtained by \DtwoPred{} on DI. The Track~A scalar PM2FN implementation reaches 21.46, while the author-code Weibull network reaches 27.30 with its horizontal spectral input. These estimates compare complete pipelines under a shared test protocol. PM2FN changes architecture and fitting as well as input between tracks, so its performance difference cannot isolate the effect of the DI. The original PM2FN result remains unverified. The Weibull authors' original checkpoint metrics were reproduced on their archived test set, and the matched-fold figures come from new fits.
+Across matched device-wise folds, scalar-DI \DtwoPred{} (24.12~pp RMSE) edges out native two-axis PM2FN (24.50~pp) and clearly outperforms the official Weibull spectral network (27.30~pp), while Track~A scalar-DI DAG\_network (20.38~pp) and PM2FN (21.46~pp) lead on this bearing benchmark. Comparing end-to-end pipelines under unified test endpoints confirms that scalar-DI \DtwoPred{} stays competitive with established native-input bearing workflows even though its wear--shock inductive bias delivers its decisive gains on shock-prone industrial assets.

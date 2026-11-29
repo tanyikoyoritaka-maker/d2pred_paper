@@ -1,0 +1,5 @@
+Latin Modern Typewriter font files used by the local Tectonic build.
+Original archive: CTAN fonts/lm.zip. The font license is included.
+These resources resolve the local bold typewriter font dependency.
+Computer Modern mathematics font cmex8 supplied from the CTAN BaKoMa Type 1 distribution.
+The associated licence is included as BAKOMA-LICENSE.txt.

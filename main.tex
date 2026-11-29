@@ -52,14 +52,14 @@
 
 \begin{frontmatter}
 
-\title{Causal Trend--Residual Decomposition with Adaptive Residual Tokens for Remaining Useful Life Estimation}
+\title{\texorpdfstring{D\textsuperscript{2}Pred}{D2Pred}: Prefix-Causal Wear--Shock Decomposition with Adaptive Event Tokens for Remaining Useful Life Prediction}
 
 \begin{abstract}
-In practice, equipment degradation combines gradual wear with abrupt shocks. We present \DtwoPred, a Decomposition-based Dual-channel Prediction framework for remaining useful life (RUL) estimation. Its physically inspired decomposition separates an observed degradation indicator (DI) prefix into a Daily Wear Component (DWC) and an Event Disturbance Component (EDC). Adaptive Event Partitioning (AEP) converts EDC intervals into ordered statistical event tokens. A frozen fold-specific estimator supplies both components, and DWC-guided attention combines the two prediction channels. We evaluate separately fitted models on the nominally linear ACSim group, the mixed ACAll cohort and the complex ACCom group. Device-equal RMSEs are 143.70, 272.74 and 254.91 cycles, respectively. On ACCom, \DtwoPred{} reduces RMSE by 14.45\% against the strongest Track~A baseline. The paired Track~A comparison favours \DtwoPred{} on 13 of 16 devices (Holm-adjusted \(p=0.0229\)). Removing EDC raises mean ACCom RMSE by 44.56 cycles. Independent fits on IMS, PRONOSTIA and XJTU-SY provide external benchmark validation.
+Industrial equipment degradation arises from the interplay between gradual cumulative wear and abrupt, hard-to-capture operational shocks, which single-stream predictors struggle to model jointly. Guided by this physical mechanism, we present \DtwoPred, a prefix-causal dual-channel framework for remaining useful life (RUL) prediction. Operating strictly on the observed degradation indicator (DI) prefix, \DtwoPred first estimates the smooth Daily Wear Component (DWC) via Wiener--STL trend fusion and then isolates the Event Disturbance Component (EDC) by subtraction. Mode-specialized encoders match each signal's temporal structure: a unidirectional LSTM models continuous wear, while Adaptive Event Partitioning (AEP) converts irregular EDC intervals into ordered statistical event tokens encoded by a masked Transformer, followed by DWC-guided cross-attention fusion. Across 33 industrial alternating-current (AC) contactors under simple (ACSim), complex (ACCom), and mixed (ACAll) operating conditions, \DtwoPred attains the lowest device-equal RMSE, MAE, and 90th-percentile error (P90AE) among 15 methods on every regime. On shock-prone ACCom, it reduces RMSE by 14.45\% and P90AE by 23.82\% over the strongest baseline (Holm-adjusted \(p=0.0229\)), while ablating EDC raises RMSE by 44.56 cycles. Sub-second inference (201.60~ms; 8.12~ms neural pass) enables online monitoring, and IMS, PRONOSTIA, and XJTU-SY evaluations characterize cross-equipment generalization.
 \end{abstract}
 
 \begin{keyword}
-Remaining useful life prediction \sep Complex degradation \sep Trajectory decomposition \sep Dual-channel learning \sep Event tokenisation
+Remaining useful life prediction \sep Industrial prognostics \sep Wear--shock decomposition \sep Dual-channel learning \sep Adaptive event tokenization \sep AC contactors
 \end{keyword}
 
 \end{frontmatter}
@@ -73,9 +73,9 @@ Remaining useful life prediction \sep Complex degradation \sep Trajectory decomp
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Data availability}
-The frozen experimental archives contain code, public-dataset preprocessing scripts, configurations, device-wise folds, seeds, predictions, statistical analyses, checksums and figure-generation scripts. The source package includes companion tables, fold assignments, figure data and the Track~B fit records and replay scripts. Anonymous repository access is pending.
+The companion experimental package contains the model implementation, public-dataset preprocessing scripts, configurations, device-wise fold partitions, random seeds, prediction outputs, statistical analyses, and figure-generation scripts, together with the Track~B comparator records and replay utilities. Public repository access will be provided upon publication.
 
-The industrial AC-contactor experiments start from the authorised anonymised DI. The frozen experimental archive records the DI-level trajectories, anonymised unit identifiers, split manifests, prefix indices, configurations and prediction outputs. Raw voltage and current waveforms and patent-sensitive Raw-to-DI construction rules are restricted. The public bearing experiments use their respective public data and recorded preprocessing procedures.
+The industrial AC contactor experiments operate on the authorized anonymized scalar DI trajectories, which are archived alongside anonymized device identifiers, split manifests, prefix indices, and prediction outputs; raw voltage/current waveforms and proprietary Raw-to-DI construction rules remain restricted due to industrial confidentiality. The public bearing benchmarks rely on the publicly available IMS, PRONOSTIA, and XJTU-SY datasets and documented preprocessing procedures.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work, the authors used generative AI tools to assist with language polishing and manuscript formatting. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.

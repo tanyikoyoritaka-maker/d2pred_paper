@@ -2,7 +2,9 @@ D2Pred Final Source Package
 Engineering Applications of Artificial Intelligence (EAAI)
 
 Frozen release
-D2Pred-EAAI-ablation-interpretation-2026-11-26-source-r15
+D2Pred-EAAI-local-polished-2026-11-29-source-r17
+The local r17 manuscript uses the further polished source files dated 29 November 2026. The earlier GitHub r15 snapshot is archived separately and is not the source of this local build.
+
 Industrial experimental release strict_two_stage_v1
 Public benchmark release public_release_v2_20261112
 
@@ -24,17 +26,17 @@ Build from the extracted package root with fresh output directories
 
     export SOURCE_DATE_EPOCH=1795132800
     mkdir -p build-output/main build-output/supplement
-    tectonic -X compile --untrusted --keep-logs --keep-intermediates --outdir build-output/main main.tex
-    tectonic -X compile --untrusted --keep-logs --keep-intermediates --outdir build-output/supplement supplementary_sensitivity.tex
+    tectonic -X compile -Z search-path=font_support --keep-logs --keep-intermediates --outdir build-output/main main.tex
+    tectonic -X compile -Z search-path=font_support --keep-logs --keep-intermediates --outdir build-output/supplement supplementary_sensitivity.tex
 
 For each bibliography-bearing document, Tectonic runs XeTeX, BibTeX,
 and XeTeX again until citations and references resolve, then calls
-xdvipdfmx to produce the PDF. The release uses automatic reference convergence. The separate title page
-builds without a bibliography. Reviewers can compile the manuscript
-and supplement from their own entry points.
+xdvipdfmx to produce the PDF. The release uses automatic reference convergence. Reviewers can compile
+the manuscript and supplement from their respective entry points.
 
 Directory structure
   main.tex, main.pdf                  Anonymous EAAI manuscript
+  font_support/                      Licensed Latin Modern and Computer Modern font files
   supplementary_sensitivity.tex/pdf  Supplementary material
   ref.bib, elsarticle.cls, *.bst       Bibliography, class, and style
   sections/                          Included LaTeX sections
@@ -71,6 +73,8 @@ require the corresponding frozen experiment archives. Industrial replays
 begin with authorised scalar DI. See track_b/README.md for the new fits,
 upstream author-code commit and result replay instructions.
 
-Anonymous review release
-This local Git worktree is prepared for anonymous publication. The README
-and manuscript will carry the verified review URL after publication.
+Current local version status
+This package contains the corrected local r17 TeX sources and freshly compiled PDFs.
+The anonymous public repository is synchronized from this local source. The
+identified editorial title page remains for editor use and is omitted from the
+anonymous Git repository.

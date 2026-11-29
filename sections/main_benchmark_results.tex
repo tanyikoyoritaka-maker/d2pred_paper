@@ -1,6 +1,6 @@
 \begin{table}[!htbp]
 \centering
-\caption{Device-equal errors for Track~A baselines and Track~B scalar-DI controls in the three AC evaluations (cycles).}
+\caption{Device-equal prediction errors for \DtwoPred, ten Track~A deep baselines, and four Track~B scalar-DI controls across simple operating conditions (ACSim), the mixed-condition fleet (ACAll), and complex operating conditions (ACCom) (operation cycles).}
 \label{tab:main_comparison_ac_full}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -12,12 +12,12 @@ Method & \multicolumn{3}{c}{ACSim} & \multicolumn{3}{c}{ACAll} & \multicolumn{3}
 \midrule
 \input{sections/industrial_baseline_rows}
 \end{tabular*}
-\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underlined values mark the lowest and second-lowest distinct errors using unrounded means. Rankings cover the 15 methods shown within each task and metric. The companion archive records all six fitted Track~B controls. Each task uses its own frozen device partitions and separately fitted models.\end{minipage}
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underlined values mark the lowest and second-lowest errors within each task and metric across the 15 methods shown. Each task uses its own device-wise partitions and independently fitted models; all six Track~B controls are documented in the companion package.\end{minipage}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
-\caption{Public-bearing comparison under a common scalar-DI representation (normalised-RUL percentage points).}
+\caption{External public-bearing benchmark comparison under the common scalar-DI representation (normalized-RUL percentage points).}
 \label{tab:main_comparison_public_full}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -40,5 +40,5 @@ SBi\_Transformer & 35.35 & 29.58 & 56.51 & 22.07 & 19.36 & \underline{32.46} & 1
 Attn\_ResDSCNN & 34.75 & 29.94 & 52.40 & 24.24 & 20.86 & 35.68 & 17.68 & 15.07 & 25.77 \\
 \bottomrule
 \end{tabular*}
-\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underlined values mark the lowest and second-lowest distinct errors using unrounded means. Rankings are within each task and metric. Models are fitted independently within each benchmark.\end{minipage}
+\par\smallskip\begin{minipage}{\textwidth}\footnotesize Bold and underlined values mark the lowest and second-lowest errors within each benchmark and metric. All models are fitted independently within each bearing dataset.\end{minipage}
 \end{table}

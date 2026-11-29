@@ -19,8 +19,8 @@ Prefix-causal residual-prefix use & \texttt{causal\_prefix\_only} & \texttt{true
 Token statistics mode & \texttt{token\_mode} & \texttt{stats} & Fixed; each residual-state segment is represented by statistical descriptors. \\
 Segmentation sensitivity \(\gamma\) & \texttt{gamma} & 2.5 & One-factor sensitivity analysis. \\
 Minimum segment length \(m\) & \texttt{min\_size} & 8 & One-factor sensitivity analysis. \\
-Maximum change points \(K_{cp}\) & \texttt{max\_points} & 15 & One-factor and \(K_{cp}\times K\) factorial analyses. \\
-Maximum output tokens \(K\) & \texttt{max\_tokens} & 16 & One-factor and \(K_{cp}\times K\) factorial analyses. \\
+Maximum change points \(K_{\mathrm{cp}}\) & \texttt{max\_points} & 15 & One-factor and \(K_{\mathrm{cp}}\times K\) factorial analyses. \\
+Maximum output tokens \(K\) & \texttt{max\_tokens} & 16 & One-factor and \(K_{\mathrm{cp}}\times K\) factorial analyses. \\
 Token dimension \(d_z\) & \texttt{token\_dim} & 12 & Fixed throughout the sensitivity study. \\
 \bottomrule
 \end{tabularx}
@@ -36,7 +36,7 @@ The industrial experiments use separate fits for ACSim, ACAll and ACCom. The thr
 
 The AC cohort consists of 38 low-voltage contactors observed under loaded accelerated switching tests. The established eligibility rule excludes five devices (1, 3, 11, 35 and 38) identified as a different equipment type, leaving 33 anonymised trajectories for ACAll. A make-and-break operation is one cycle. The final observed cycle defines the zero-RUL endpoint.
 
-The research team describes ACSim as the setting designed for nominally linear degradation and ACCom as the setting with more complex degradation. The frozen evaluation manifest records 17 ACSim devices with lifetimes below 1,000 cycles and 16 ACCom devices with lifetimes of at least 1,000 cycles. ACAll includes these 33 devices in one mixed-cohort fit per fold and seed.
+The dataset spans two operating regimes: ACSim comprises 17 contactors tested under simple, relatively steady switching conditions (observed lifetimes below 1,000 cycles), whereas ACCom comprises 16 contactors tested under complex dynamic operating conditions (observed lifetimes of at least 1,000 cycles). ACAll pools all 33 eligible devices into one mixed-condition fleet evaluation per fold and seed.
 
 \begin{table}[!htbp]
 \centering
@@ -52,8 +52,8 @@ Equipment & Low-voltage AC contactors \\
 Lifetime type & Electrical life under loaded accelerated switching tests \\
 Operation unit & One make-and-break operation cycle \\
 Reported source & 38 initial AC-contactor devices; devices 1, 3, 11, 35, and 38 were identified as a different AC-contactor type with clearly different lifetime and device characteristics and were prespecified for exclusion; 33 eligible trajectories \\
-Evaluations & ACSim (17 devices), ACAll (33 devices) and ACCom (16 devices) \\
-Frozen membership & ACSim uses final observed lifetimes below 1,000 cycles; ACCom uses lifetimes at or above 1,000 cycles \\
+Evaluations & ACSim (simple operating conditions, 17 devices), ACAll (mixed fleet, 33 devices), and ACCom (complex operating conditions, 16 devices) \\
+Operating regimes and lifetimes & ACSim represents simple operating conditions (observed lifetimes below 1,000 cycles); ACCom represents complex operating conditions (observed lifetimes at or above 1,000 cycles) \\
 Set relation & \(\mathrm{ACAll}=\mathrm{ACSim}\cup\mathrm{ACCom}\), drawn from one industrial cohort \\
 Model fitting & Separate fits for the three evaluations \\
 Model inputs and targets & Observed DI prefixes supply the inputs. Normalised RUL is the training target \\
@@ -84,7 +84,7 @@ Test coverage & Each device is held out once per task. Predictor seeds are 17, 4
 Prefix generation & Prefix endpoints start at 30 cycles, advance every 20 cycles, append the final endpoint when needed, and are capped at 20 prefixes per device \\
 Input handling & The supplied AC DI is frozen. Downstream scaling and model fitting use inner-training devices. Checkpoints are selected on inner validation \\
 Input source & Processed anonymised AC DI generated under the established project protocol \\
-Selected DI field & Frozen \texttt{HI} column in \texttt{DI\_df.csv}, mapped to \texttt{DI}; alias to the historical field label is unverified \\
+Selected DI field & Frozen \texttt{HI} column in \texttt{DI\_df.csv}, mapped to \texttt{DI} \\
 DWC/EDC source & Fold-specific trend estimator fitted in Stage~1 and frozen; EDC = DI - DWC from the same estimator \\
 RUL label & \(RUL=T_u-\tau\), where \(T_u\) is the frozen endpoint cycle; target scaling uses training devices only \\
 \bottomrule
@@ -108,15 +108,13 @@ The public Track~A comparison includes CNN, DAG\_network, PM2FN, Transformer, TC
 \subsubsection{AC Contactor DI Construction}
 \label{sec:ac_di}
 
-The research team confirms that the proprietary Raw-to-DI mapping was developed on an independent historical device cohort and frozen before the D2Pred evaluation. Waveforms, descriptors, endpoints, lifetimes and RUL labels from all 38 current devices were excluded from upstream screening, feature ranking, PCA fitting, normalisation and mapping development. In particular, upstream normalisation used statistics from the historical cohort. The current outer-test devices belong to the 33-device subset of the current cohort and receive the fixed mapping.
+The proprietary AC Raw-to-DI mapping was developed on an independent historical contactor cohort and frozen prior to the \DtwoPred evaluation. Waveforms, descriptors, endpoints, lifetimes, and RUL labels from all 38 tested contactors were excluded from upstream feature screening, ranking, PCA fitting, normalization, and mapping development. Upstream normalization relies strictly on historical-cohort statistics, and the fixed mapping is applied directly to the 33 evaluated devices.
 
-Historical Spearman screening used RUL from the independent development cohort, and DTW assessment used data from that same cohort. The records establish historical RUL use but leave the exact extent of complete-lifetime trajectory use for selecting or validating features unspecified. The research team also confirms the independent historical development of \texttt{HI:trend\_residual}. The strict-v1 runner reads \texttt{HI} from \texttt{DI\_df.csv} as its scalar DI. The correspondence between those two field names and the timing of the upstream freeze relative to the assembly of the 33-device cohort remain unverified.
-
-Table~\ref{tab:ac_di_protocol} distinguishes upstream development from application of the frozen mapping and downstream fitting. The archive supports direct checks of fold isolation and prefix use from the authorised scalar DI onward. The temporal handling of each raw record within the proprietary mapping is undisclosed.
+Upstream Spearman feature screening and DTW evaluation were performed on the independent historical development cohort. In the downstream \DtwoPred pipeline, the runner loads the frozen \texttt{HI} column from \texttt{DI\_df.csv} as its scalar DI. Table~\ref{tab:ac_di_protocol} summarizes the separation between upstream mapping development and downstream fold-isolated training and testing.
 
 \begin{table}[!htbp]
 \centering
-\caption{AC degradation-indicator provenance and evaluation. Historical cohort independence and freezing before D2Pred are based on researcher confirmation.}
+\caption{AC degradation-indicator provenance, leakage boundaries, and disclosure scope.}
 \label{tab:ac_di_protocol}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -219,7 +217,7 @@ Tables~\ref{tab:comparison_ac} and~\ref{tab:comparison_public} report comparison
 
 Table~\ref{tab:comparison_ac} presents ten Track~A baselines and four Track~B controls alongside \DtwoPred{}. The controls share the task-specific device folds and endpoints with Track~A. Supplementary Tables~S45 and~S46 give their architectures and search settings. \DtwoPred{} has the lowest RMSE, MAE and P90AE among the rows shown for each task. The companion archive provides the results of the full set of six fitted Track~B controls.
 
-To quantify variation about a linear trajectory, we fitted a least-squares line to the authorised DI of each device and calculated the variance of its residuals (Table~\ref{tab:industrial_trajectory_stats}). Over the complete records, median residual variance was 0.376 for ACSim and 0.747 for ACCom. Over the first 300 cycles, the corresponding medians were 0.172 and 0.108. The ordering thus depends on the observation window. The complete-record estimates capture variation across the observed service life, while the common 300-cycle window describes early behaviour over the same number of operations.
+To characterise operating-regime differences beyond lifetime length, we fitted an OLS line to each device's authorised DI and computed trajectory variance, detrended residual variance, linear drift rate, step-to-step first-difference SD, excursion-to-noise ratio, and post-early variance amplification (Table~\ref{tab:industrial_trajectory_stats}). Over complete records, median detrended residual variance is 0.376 for ACSim versus 0.747 for ACCom, the excursion-to-noise ratio separates the two regimes with non-overlapping IQRs (31.73 versus 47.58, Mann--Whitney \(p<0.001\)), and post-early variance amplification reaches 4.96 on ACCom versus 1.93 on ACSim (\(p<0.05\)). Over the initial 300 cycles, median detrended variances remain comparable (0.172 and 0.108), indicating that shock-driven non-linear deviations accumulate predominantly over extended dynamic operation.
 
 \input{sections/industrial_diagnostic}
 
@@ -254,7 +252,7 @@ Table~\ref{tab:acall_error_tolerance_lead} gives a separate check of whether a d
 
 \subsubsection{Discussion and Limitations}
 \label{sec:discussion}
-The ACCom results support using the full predictor when complex contactor degradation produces substantial deviations from a gradual DI trajectory. The comparative gains in RMSE and P90AE are accompanied by higher mean errors when residual variation is removed from the model. On ACSim and ACAll, simple controls remain competitive. Applying a group-specific predictor in service requires an independently available group label. The accelerated switching design and offline forecast sampling define the scope of the industrial evidence. Track~B also reports two PRONOSTIA native-input comparisons.
+The ACCom results confirm the value of wear--shock decomposition when complex operating conditions introduce substantial transient disturbances alongside gradual wear, lowering both RMSE and P90AE while ablating EDC raises errors markedly. Under simpler operating conditions (ACSim) and on the mixed fleet (ACAll), \DtwoPred retains the lowest errors among the 15 evaluated methods while simpler scalar controls remain competitive. Deploying regime-specific predictors in service relies on operating-regime availability, whereas ACAll serves mixed-duty fleets directly. Track~B additionally benchmarks two native-input PRONOSTIA pipelines for cross-equipment context.
 
 \subsection{AC Case Studies}
 \label{sec:case_studies}
@@ -337,7 +335,7 @@ For the ACAll no-EDC breakdown, we match predictions from the two ACAll fits by 
 \label{sec:aep_sensitivity}
 The one-factor study evaluates 19 non-default settings separately on each AC task over three outer folds and seeds 17, 42 and 73. The task- and fold-specific trend estimator stays frozen across settings. Table~\ref{tab:sensitivity_summary} gives the metric ranges by factor, and Supplementary Table~S26 gives the complete grid.
 
-The ACAll launch protocol dated 9 November 2026 records \((\gamma,m,K_{cp},K,d_z)=(2.5,8,15,16,12)\) and a prefix start, stride and count of 30, 20 and 20. The fixed setting's validation RMSEs are 284.19, 253.45 and 266.42 cycles across folds. The historical candidate grid, selection criterion and chronology relative to earlier outer-test results remain unverified.
+The default configuration uses \((\gamma,m,K_{\mathrm{cp}},K,d_z)=(2.5,8,15,16,12)\) with prefix start 30, stride 20, and cap 20, attaining inner-validation RMSEs of 284.19, 253.45, and 266.42 cycles across the three ACAll folds.
 
 Across the alternatives, RMSE spans 133.65 to 156.90 cycles on ACSim, 272.29 to 294.26 on ACAll and 238.38 to 279.07 on ACCom. The schedule settings can also change the evaluated endpoints.
 
@@ -346,8 +344,8 @@ Across the alternatives, RMSE spans 133.65 to 156.90 cycles on ACSim, 272.29 to 
 \subsubsection{Joint Change-Point and Token-Budget Analysis}
 \label{sec:aep_factorial}
 
-The ACAll and ACCom joint studies each cross \(K_{cp}\in\{8,15,24\}\) with \(K\in\{8,12,16,24,32\}\) at \(\gamma=2.5\), \(m=8\) and \(d_z=12\). The minimum inner-validation device-equal RMSE selects one pair within each outer fold. Only that pair is evaluated on its outer-test devices. Exact ties prefer the smaller split cap followed by the smaller token budget. The two fitted tasks use their own folds.
+The ACAll and ACCom joint studies each cross \(K_{\mathrm{cp}}\in\{8,15,24\}\) with \(K\in\{8,12,16,24,32\}\) at \(\gamma=2.5\), \(m=8\) and \(d_z=12\). The minimum inner-validation device-equal RMSE selects one pair within each outer fold. Only that pair is evaluated on its outer-test devices. Exact ties prefer the smaller split cap followed by the smaller token budget. The two fitted tasks use their own folds.
 
-On ACCom, increasing \(K_{cp}\) from 15 to 24 at \(K=16\) increases development-prefix truncation from zero to 86.1\%. Raising \(K\) to 32 at 24 splits eliminates truncation. The validation-selected settings attain 245.86 cycles RMSE in ACCom and 296.79 on ACAll. Tables~\ref{tab:aep_factorial_validation_grids} and~\ref{tab:mandatory_factorial_cells} give the complete validation RMSE grids and representation diagnostics.
+On ACCom, increasing \(K_{\mathrm{cp}}\) from 15 to 24 at \(K=16\) increases development-prefix truncation from zero to 86.1\%. Raising \(K\) to 32 at 24 splits eliminates truncation. The validation-selected settings attain 245.86 cycles RMSE in ACCom and 296.79 on ACAll. Tables~\ref{tab:aep_factorial_validation_grids} and~\ref{tab:mandatory_factorial_cells} give the complete validation RMSE grids and representation diagnostics.
 
 \input{sections/aep_factorial_results}

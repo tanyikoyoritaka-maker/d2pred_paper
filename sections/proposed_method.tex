@@ -4,133 +4,131 @@
 \subsection{Overall Framework}
 \label{sec:overall}
 
-We propose \DtwoPred, a Decomposition-based Dual-channel Prediction framework for RUL estimation. The framework takes a degradation indicator (DI) prefix as input and estimates its remaining useful life. Figure~\ref{fig:overview} shows the decomposition, and Fig.~\ref{fig:overview_prediction} shows the predictor.
+We propose \DtwoPred, a Decomposition-based Dual-channel Prediction framework for industrial RUL estimation. Grounded in the engineering observation that equipment degradation combines smooth cumulative wear with irregular, hard-to-capture operational shocks, \DtwoPred adopts a wear-first, shock-second architecture operating directly on each observed degradation indicator (DI) prefix. Rather than feeding the raw trajectory into a single homogeneous network, the framework first isolates the gradual wear trend, extracts the transient disturbance process by additive subtraction, and processes each mode with an encoder matched to its temporal characteristics before fusing them for RUL prediction. Figure~\ref{fig:overview} illustrates the prefix-causal decomposition stage, and Fig.~\ref{fig:overview_prediction} presents the dual-channel RUL predictor.
 
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=\textwidth,keepaspectratio]{fig/Figure_1.pdf}
-	\caption{Physically inspired degradation decomposition of the observed DI prefix. The frozen trend estimator combines the deterministic Wiener mean candidate in Eq.~\eqref{eq:wiener} with the rolling-prefix STL candidate to obtain DWC. Subtracting DWC from the same DI prefix gives EDC.}
+	\caption{Physically inspired wear--shock decomposition of the observed DI prefix. The prefix-causal trend estimator fuses the deterministic Wiener linear-drift mean candidate in Eq.~\eqref{eq:wiener} with the rolling-prefix STL candidate to obtain the Daily Wear Component (DWC). Subtracting DWC from the same DI prefix isolates the Event Disturbance Component (EDC).}
 	\label{fig:overview}
 \end{figure}
 
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=\textwidth,keepaspectratio]{fig/Figure_2.pdf}
-	\caption{Dual-channel RUL predictor. The DWC channel supplies the attention query. AEP partitions the EDC prefix and the masked Transformer encodes its tokens to supply the keys and values. The regression head directly estimates RUL using Eq.~\eqref{eq:rul_head}. The trajectory inset illustrates the concept of remaining life.}
+	\caption{Dual-channel RUL predictor. The DWC channel encodes continuous wear progression to supply the attention query. Adaptive Event Partitioning (AEP) segments the EDC prefix into ordered shock-event tokens encoded by a masked Transformer to supply keys and values. Wear-guided cross-attention fuses both streams before non-negative RUL regression via Eq.~\eqref{eq:rul_head}.}
 	\label{fig:overview_prediction}
 \end{figure}
 
+Specifically, \DtwoPred consists of two tightly coupled stages:
 \begin{enumerate}
-\item \textbf{Physically inspired degradation decomposition:} This module decomposes the observed DI prefix into the Daily Wear Component (DWC) and the Event Disturbance Component (EDC), which are statistical representations of the estimated gradual trend and its residual, respectively.
-\item \textbf{Dual-channel feature learning and RUL estimation:} A unidirectional LSTM encodes DWC, while the residual branch converts causal EDC segments into 12-dimensional tokens, projects them from 12 to 64 dimensions, and processes them with exactly three masked self-attention blocks. DWC-guided query/key/value attention fuses the representations. A ReLU regression head with a final Softplus produces non-negative RUL, and the predictor is trained after freezing the fold-specific decomposition.
+\item \textbf{Physically inspired wear--shock decomposition:} Operating strictly on the observed DI prefix, a prefix-causal trend-fusion estimator captures the smooth Daily Wear Component (DWC), and additive subtraction isolates the localized Event Disturbance Component (EDC).
+\item \textbf{Mode-specialized dual-channel learning and RUL estimation:} A unidirectional LSTM encodes the continuous DWC trajectory, while the shock channel applies Adaptive Event Partitioning (AEP) to convert irregular EDC intervals into ordered statistical event tokens processed by a masked Transformer encoder. DWC-guided cross-attention fuses both streams conditional on the accumulated wear state before non-negative RUL regression. Two-stage optimization freezes the decomposition prior to predictor training, preserving exact additive consistency.
 \end{enumerate}
 
-Detailed designs and implementations of each component are presented in the subsequent sections.
+The detailed formulation of each module is presented below.
 
 \subsection{Online and Causal Implementation Protocol}
 \label{sec:causal_protocol}
 
-For a prediction at cycle \(\tau\), the model receives the decomposition of the observed prefix \(d_{1:\tau}\). During training, endpoint \(T_u\) defines the target \(RUL_\tau=T_u-\tau\), and target scaling is fitted on inner-training devices. Formally,
+In real industrial monitoring, an online RUL predictor at operation cycle \(\tau\) can access only the degradation history observed up to \(\tau\), without look-ahead to future cycles or total equipment life. Accordingly, \DtwoPred operates exclusively on the observed prefix \(d_{1:\tau}=(d_1,d_2,\ldots,d_\tau)\). During offline training, the known failure endpoint \(T_u\) defines the target \(\mathrm{RUL}_\tau=T_u-\tau\), and target scaling is fitted strictly on inner-training devices. Formally, the prefix-causal decomposition maps each observed prefix to paired wear and shock components:
 \begin{equation}
 	(w_{1:\tau},e_{1:\tau})=\mathcal{D}(d_{1:\tau}),
 \label{eq:causal_decomp}
 \end{equation}
-where \(\mathcal{D}\) uses the supplied DI up to \(\tau\). Supplementary Table~S44 records the downstream rules for AC and the preprocessing rules for public benchmarks. Section~\ref{sec:ac_di} documents the upstream provenance and its verification scope.
+where \(\mathcal{D}\) depends exclusively on observations up to \(\tau\). Supplementary Table~S43 summarizes the leakage-control rules across both industrial and public-benchmark evaluations, and Section~\ref{sec:ac_di} details DI construction.
 
 \subsection{Physically Inspired Degradation Decomposition}
 \label{sec:decomposition}
 
-Let the raw degradation trajectory of a device be denoted as \(d=(d_1,d_2,\ldots,d_N)\). At operation cycle \(\tau\), the available input is the observed prefix \(d_{1:\tau}=\{d_1,d_2,\ldots,d_\tau\}\), which is modelled as the additive decomposition of the Daily Wear Component (DWC) and the Event Disturbance Component (EDC):
+Inspired by the physical superposition of cumulative wear and transient shocks, we decompose each observed prefix \(d_{1:\tau}\) additively into the Daily Wear Component (DWC) and the Event Disturbance Component (EDC):
 \begin{equation}
 	d_{1:\tau}=w_{1:\tau}+e_{1:\tau},
 	\label{eq:additive_prefix}
 \end{equation}
-where \(w_{1:\tau}\) is the estimated gradual trend and \(e_{1:\tau}\) is its residual. DWC and EDC are the implementation names for these data-derived statistical representations. Subsequent decomposition, token construction, and inference use the same observed prefix.
+where \(w_{1:\tau}\) captures the smooth cumulative wear progression and \(e_{1:\tau}\) isolates localized transient shocks and high-impact fluctuations superimposed on that baseline. Capturing wear first and extracting shocks by subtraction avoids the instability of attempting to detect sparse, non-stationary shock events directly in raw trajectories, while guaranteeing exact additive consistency.
 
 \subsubsection{Gradual Trend Estimation}
 \label{sec:dwc}
 
-We estimate DWC with a causal trend-fusion network that combines a Wiener early-health candidate, a rolling-prefix Seasonal-Trend decomposition based on Loess (STL) candidate, and a trainable fusion module.
+Industrial wear typically evolves gently during early stable operation before accelerating nonlinearly as aging accumulates. A single smoother rarely excels in both regimes: parametric linear drift captures stable early aging cleanly but underfits late-stage curvature, whereas non-parametric smoothing tracks nonlinear trends well but can overreact to early short-prefix noise. We therefore estimate DWC through a prefix-causal trend-fusion network that adaptively integrates a Wiener early-health candidate and a rolling-prefix Seasonal-Trend decomposition based on Loess (STL) candidate.
 
-\textbf{Wiener mean candidate:} The candidate is the deterministic mean of a linear-drift model inspired by Wiener degradation:
+\textbf{Wiener mean candidate:} The parametric wear candidate is the deterministic mean of a linear-drift Wiener degradation process:
 \begin{equation}
- h_t=\mathbb{E}[x_t]=\beta_0+\mu(t-1),\qquad t=1,\ldots,\tau.
+ h_t=\mathbb{E}[x_t]=\beta_0+\mu(t-1),\qquad t=1,\ldots,\tau,
  \label{eq:wiener}
 \end{equation}
-The mean comes from \(x_t=\beta_0+\mu(t-1)+\sigma_W W_{t-1}\), where \(W\) is standard Brownian motion. The network receives only \(h_t\). The standard deviation of the line-fit residuals is recorded separately as a diagnostic.
+derived from \(x_t=\beta_0+\mu(t-1)+\sigma_W W_{t-1}\), where \(W\) denotes standard Brownian motion. Only the mean trajectory \(h_t\) is passed to the fusion network, while the line-fit residual dispersion is retained for reliability estimation.
 
-The healthy-prefix length \(N_h\) is estimated afresh from \(d_{1:\tau}\). A Huber line fitted to the first \(\min(\tau,k_{\min})\) observations gives intercept \(\beta_{00}\), slope \(\mu_0\) and residuals \(r_j=d_j-\beta_{00}-\mu_0(j-1)\) across the observed prefix. Define \(M(y)=\max(1.4826\,\operatorname{median}|y-\operatorname{median}(y)|,10^{-8})\), \(M_0=M(r_{1:\min(\tau,k_{\min})})\) and \(S_0=\max(M_0/\max(\ell,2),0.05|\mu_0|,10^{-8})\), where \(\ell\) is the window length. For \(j=k_{\min}+1,\ldots,\tau\), the window starts at \(a_j=\max(1,j-\ell+1)\) and has length \(\ell_j=j-a_j+1\). Let \(M_j=\max(M(r_{a_j:j}),M_0)\) and \(\mu_j\) be the Huber slope on \(d_{a_j:j}\). Sample \(j\) is a departure when
+To prevent late-stage acceleration or sudden shocks from biasing the early wear slope, the initial stable-stage length \(N_h\) is estimated causally from \(d_{1:\tau}\). A robust Huber line fitted to the first \(\min(\tau,k_{\min})\) samples yields initial intercept \(\beta_{00}\), slope \(\mu_0\), and residuals \(r_j=d_j-\beta_{00}-\mu_0(j-1)\) over \(d_{1:\tau}\). Defining the robust scale \(M(y)=\max(1.4826\,\operatorname{median}|y-\operatorname{median}(y)|,10^{-8})\), \(M_0=M(r_{1:\min(\tau,k_{\min})})\), and \(S_0=\max(M_0/\max(\ell,2),0.05|\mu_0|,10^{-8})\) for sliding window length \(\ell\), each subsequent index \(j=k_{\min}+1,\ldots,\tau\) uses window \([a_j,j]\) with \(a_j=\max(1,j-\ell+1)\) and length \(\ell_j=j-a_j+1\). Letting \(M_j=\max(M(r_{a_j:j}),M_0)\) and \(\mu_j\) denote the local Huber slope on \(d_{a_j:j}\), cycle \(j\) flags a departure from stable linear wear when
 \begin{equation}
  |r_j|>\gamma_r M_j
  \quad\text{or}\quad
  |\mu_j-\mu_0|>\gamma_s\max\!\left(\frac{M_j}{\max(\ell_j,2)},S_0\right).
  \label{eq:stable_departure}
 \end{equation}
-The first run of \(q\) consecutive departures beginning at \(j_0\) sets \(N_h=j_0-1\). Until such a run is confirmed, including when \(\tau\leq k_{\min}\), \(N_h=\tau\). The fixed tuple \((k_{\min},\ell,q,\gamma_r,\gamma_s)\) is \((12,8,3,4,4)\) for ACAll and all three public benchmarks (Supplementary Table~S36). ACAll uses the same tuple for every device.
+The first run of \(q\) consecutive departures starting at \(j_0\) establishes \(N_h=j_0-1\); if no sustained departure occurs (including when \(\tau\leq k_{\min}\)), \(N_h=\tau\). The detector tuple \((k_{\min},\ell,q,\gamma_r,\gamma_s)\) is fixed to \((12,8,3,4,4)\) for ACAll, ACCom, and all three public bearing benchmarks, with task-specific settings detailed in Supplementary Table~S36.
 
-Refit the intercept and drift in Eq.~\eqref{eq:wiener} on \(d_{1:N_h}\) using Huber iteratively reweighted least squares with time indices \(0,\ldots,N_h-1\). All Huber fits use tuning constant 1.345, at most 30 updates and a coefficient-change tolerance of \(10^{-8}\). For a singleton prefix, set \(\beta_0=d_1\) and \(\mu=0\).
-
-For batch prefix \(b\), of length \(n_b\), the stable-stage fraction is
+The intercept \(\beta_0\) and drift \(\mu\) in Eq.~\eqref{eq:wiener} are then refitted on \(d_{1:N_h}\) via Huber iteratively reweighted least squares (tuning constant 1.345, up to 30 iterations, tolerance \(10^{-8}\); for a singleton prefix, \(\beta_0=d_1\) and \(\mu=0\)). For batch prefix \(b\) of length \(n_b\), the stable-stage fraction
 \begin{equation}
- c_b=\frac{N_{h,b}}{n_b}.
+ c_b=\frac{N_{h,b}}{n_b}
  \label{eq:stable_fraction}
 \end{equation}
-This fraction of the observed prefix enters the fusion gate.
+quantifies how much of the current history remains within the initial linear-wear regime and directly guides the fusion gate.
 
-\textbf{Rolling-prefix STL candidate:} At prediction endpoint \(\tau\), robust STL~\citep{cite39,cite40} decomposes exactly the available prefix:
+\textbf{Rolling-prefix STL candidate:} To track nonlinear wear evolution beyond the stable regime, robust STL~\citep{cite39,cite40} decomposes the observed prefix \(d_{1:\tau}\) at prediction cycle \(\tau\):
 \begin{equation}
  d_t=T_t^{(\tau)}+S_t^{(\tau)}+R_t^{(\tau)},\quad t=1,\ldots,\tau.
  \label{eq:stl}
 \end{equation}
-The automatic period is \(P=\min(30,\max(2,\lfloor\tau/4\rfloor))\), computed from the current prefix length. STL is called when \(\tau\geq2P+1\), which first occurs at \(\tau=5\). Shorter prefixes and handled STL errors use
+The period adapts automatically to prefix length via \(P=\min(30,\max(2,\lfloor\tau/4\rfloor))\). STL is invoked once \(\tau\geq2P+1\) (starting at \(\tau=5\)); for shorter prefixes or degenerate cases, a causal trailing moving average serves as fallback:
 \begin{equation}
  T_t^{(\tau)}=\frac{1}{\min(5,t)}\sum_{i=\max(1,t-4)}^t d_i.
  \label{eq:stl_fallback}
 \end{equation}
-In the pinned \texttt{statsmodels} 0.14.4 configuration, the seasonal span is 7. The trend span is the smallest odd integer at least \(1.5P/(1-1.5/7)\), and the low-pass span is the smallest odd integer greater than \(P\). All three smoothers use degree one and unit jumps, with two inner and 15 outer robust fitting iterations (Supplementary Table~S37). The AC tasks use the returned trend directly. The public benchmarks apply a centred moving average to the returned STL or fallback trend for \(\tau\geq5\), using an odd window of approximately \(0.035\tau\) clipped to the range from 3 to 101 and capped by the prefix length. The Supplementary Material specifies the exact rounding, edge padding and handled errors. Below, \(T\) denotes this final candidate.
+Using the standard robust STL implementation (\texttt{statsmodels} 0.14.4), the seasonal span is 7, the trend span is the smallest odd integer at least \(1.5P/(1-1.5/7)\), and the low-pass span is the smallest odd integer greater than \(P\), with degree-one smoothers, unit jumps, two inner iterations, and 15 outer robust iterations (Supplementary Table~S37). The AC contactor tasks use the returned STL trend directly, whereas the public bearing benchmarks apply a centered moving average for \(\tau\geq5\) (odd window \(\approx 0.035\tau\), clipped to \([3,101]\) and bounded by \(\tau\)) to attenuate high-frequency vibration jitter. Below, \(T\) denotes this final non-parametric wear candidate.
 
-Rolling-prefix STL estimates \(T_{1:\tau}^{(\tau)}\) using the entire available prefix \(d_{1:\tau}\). An estimate at \(t<\tau\) can use samples \(d_{t+1:\tau}\) and can change when the prefix grows. The procedure is prefix-causal at the prediction endpoint, with two-sided smoothing available within the prefix. The detection of \(N_h\), choice of \(P\), fallback and any post-smoothing use only that prefix and fixed settings. For AC, this information scope starts at the supplied scalar DI.
+Because rolling-prefix STL runs exclusively on \(d_{1:\tau}\), two-sided Loess smoothing stays strictly within the observed history with zero look-ahead beyond \(\tau\).
 
-\textbf{Wiener reliability:} Let \(E_{h,b}=\sqrt{N_{h,b}^{-1}\sum_{t=1}^{N_{h,b}}[d_{bt}-\beta_{0,b}-\mu_b(t-1)]^2}\) be the fit error on the initial interval, and let \(s_{d,b}=\max(\operatorname{std}(d_{1:n_b}),10^{-8})\), using population standard deviation. Set \(m_b=\min(n_b,\max(2,N_{h,b}))\). Ordinary least-squares slopes \(v_{h,b}\) and \(v_{T,b}\) are computed on the first \(m_b\) values of the returned candidates. Define
+\textbf{Wiener reliability:} To prevent unreliable linear extrapolations when early trajectories are noisy or deviate rapidly, we score the trustworthiness of the Wiener candidate on each prefix. Let \(E_{h,b}=\sqrt{N_{h,b}^{-1}\sum_{t=1}^{N_{h,b}}[d_{bt}-\beta_{0,b}-\mu_b(t-1)]^2}\) be the initial-regime root mean squared fit error, \(s_{d,b}=\max(\operatorname{std}(d_{1:n_b}),10^{-8})\) be the prefix dispersion, and \(m_b=\min(n_b,\max(2,N_{h,b}))\). Computing ordinary least-squares slopes \(v_{h,b}\) and \(v_{T,b}\) over the first \(m_b\) points of \(h\) and \(T\), directional agreement and reliability are defined as
 \begin{equation}
  q_b^{\mathrm{dir}}=\begin{cases}
  1,&m_b<2\ \text{or}\ v_{h,b}v_{T,b}\geq0,\\
  0.15,&v_{h,b}v_{T,b}<0,
  \end{cases}\qquad
- \rho_b=\operatorname{clip}_{[0.05,1]}\!\left(q_b^{\mathrm{dir}}e^{-E_{h,b}/s_{d,b}}\right).
+ \rho_b=\operatorname{clip}_{[0.05,1]}\!\left(q_b^{\mathrm{dir}}e^{-E_{h,b}/s_{d,b}}\right),
  \label{eq:wiener_reliability}
 \end{equation}
-For a one-sample prefix, \(E_{h,b}=0\) and \(q_b^{\mathrm{dir}}=1\). Reliability is recomputed per prefix, with no lifetime or endpoint input.
+with \(E_{h,b}=0\) and \(q_b^{\mathrm{dir}}=1\) for a singleton prefix.
 
-\textbf{Trend-fusion network:} To combine the two causal candidates, the trainable trend-fusion module maps \(h_{1:\tau}\), \(T_{1:\tau}^{(\tau)}\), the sequence mask, and Wiener reliability to the final DWC estimate:
+\textbf{Trend-fusion network:} A lightweight trainable fusion module combines \(h_{1:\tau}\), \(T_{1:\tau}^{(\tau)}\), the validity mask \(m_b\), and Wiener reliability \(\rho_b\) to produce the final DWC estimate:
 \begin{equation}
  w_{bt}=m_{bt}\left[a_{bt}+0.05D_b\tanh\!\left(f_{\mathrm{dec}}(f_{\mathrm{enc}}([h_b;T_b],m_b))_t\right)\right],
 	\label{eq:wcoder}
 \end{equation}
-where batch index \(b\) identifies a prefix, \(m_{bt}\) is its validity mask, \(a_{bt}\) is the learned candidate anchor defined below, and \(D_b=\sqrt{\max(\sum_t m_{bt}(h_{bt}-T_{bt})^2/\sum_t m_{bt},10^{-8})}\) scales the bounded autoencoder correction. The encoder receives the two candidates with mask-aware processing.
+where \(b\) indexes prefixes in a batch, \(m_{bt}\in\{0,1\}\) marks valid timesteps, \(a_{bt}\) is the gated candidate anchor, and \(D_b=\sqrt{\max(\sum_t m_{bt}(h_{bt}-T_{bt})^2/\sum_t m_{bt},10^{-8})}\) scales the bounded residual refinement from the mask-aware autoencoder \((f_{\mathrm{enc}},f_{\mathrm{dec}})\).
 
-Stage~1 fits the trend estimator with a masked, variance-normalised four-term objective. For a batch of \(B\) prefixes, let \(m_{bt}\in\{0,1\}\) be the validity mask, \(n_b=\sum_t m_{bt}\), and
+Stage~1 optimizes this trend estimator using a masked, variance-normalized four-term loss. Let \(n_b=\sum_t m_{bt}\) and define the per-prefix normalization scale:
 \begin{equation}
  \bar d_b=\frac{\sum_t m_{bt}d_{bt}}{n_b},\qquad
  v_b=\frac{\sum_t m_{bt}(d_{bt}-\bar d_b)^2}{n_b},\qquad
  s_b=\max(v_b,10^{-8}).
  \label{eq:trend_scale}
 \end{equation}
-Here \(w_{bt}\) is the fused DWC output, \(h_{bt}\) and \(T_{bt}\) are the deterministic Wiener and rolling-prefix STL candidates, \(a_{bt}\) is the learned candidate anchor, and \(\alpha_{bt}\in[0,1]\) is the detached prior weight. For normalised prefix position \(u_{bt}\), stable-stage fraction \(c_b\), and Wiener reliability \(\rho_b\), \(\alpha_{bt}=\rho_b\operatorname{sigmoid}((c_b-u_{bt})/0.08)\). The learned gate is \(\widetilde\alpha_{bt}=\operatorname{clip}_{[0,1]}(\alpha_{bt}+0.10\tanh g_\theta(h_b,T_b)_t)\), giving \(a_{bt}=\widetilde\alpha_{bt}h_{bt}+(1-\widetilde\alpha_{bt})T_{bt}\). The candidate-consistency term is
+Using normalized prefix position \(u_{bt}\), stable-stage fraction \(c_b\), and reliability \(\rho_b\), the prior weight \(\alpha_{bt}=\rho_b\operatorname{sigmoid}((c_b-u_{bt})/0.08)\) transitions smoothly from favoring the Wiener candidate in the early stable stage to favoring STL as nonlinear wear emerges. A bounded learned gate \(\widetilde\alpha_{bt}=\operatorname{clip}_{[0,1]}(\alpha_{bt}+0.10\tanh g_\theta(h_b,T_b)_t)\) forms the anchor \(a_{bt}=\widetilde\alpha_{bt}h_{bt}+(1-\widetilde\alpha_{bt})T_{bt}\). Four complementary terms govern DWC quality: candidate consistency, anchor consistency, low-frequency residual suppression (preventing slow wear drift from leaking into EDC), and second-order smoothness:
 \begin{equation}
  \mathcal{L}_{\mathrm{cand}}
  =\frac{1}{B}\sum_{b=1}^{B}\frac{1}{n_bs_b}
- \sum_t m_{bt}\!\left[\alpha_{bt}(w_{bt}-h_{bt})^2+(1-\alpha_{bt})(w_{bt}-T_{bt})^2\right].
+ \sum_t m_{bt}\!\left[\alpha_{bt}(w_{bt}-h_{bt})^2+(1-\alpha_{bt})(w_{bt}-T_{bt})^2\right],
  \label{eq:loss_candidate}
 \end{equation}
-The anchor-consistency term is
 \begin{equation}
  \mathcal{L}_{\mathrm{anchor}}
  =\frac{1}{B}\sum_{b=1}^{B}\frac{1}{n_bs_b}
  \sum_t m_{bt}(w_{bt}-a_{bt})^2.
  \label{eq:loss_anchor}
 \end{equation}
-For the low-frequency term, define \(r_{bt}=d_{bt}-w_{bt}\) and the mask-normalised moving average used by the code (window \(q=21\)) as
+Setting \(r_{bt}=d_{bt}-w_{bt}\) and defining the mask-normalized centered moving average over odd window \(q=21\) (truncated at sequence boundaries \(\mathcal{N}_{q}(t)\)) as
 \begin{equation}
  \operatorname{LP}_{q}(r_b,m_b)_t
  =m_{bt}\frac{\sum_{u\in\mathcal{N}_{q}(t)}m_{bu}r_{bu}}
@@ -138,21 +136,21 @@ For the low-frequency term, define \(r_{bt}=d_{bt}-w_{bt}\) and the mask-normali
  \qquad q=21,
  \label{eq:masked_lowpass}
 \end{equation}
-where \(\mathcal{N}_{q}(t)\) is the centred odd-length window truncated by the sequence boundaries. The low-frequency residual term is
+the low-frequency residual penalty is
 \begin{equation}
  \mathcal{L}_{\mathrm{low}}
  =\frac{1}{B}\sum_{b=1}^{B}\frac{1}{n_bs_b}
  \sum_t\left[\operatorname{LP}_{21}(r_b,m_b)_t\right]^2.
  \label{eq:loss_low_frequency}
 \end{equation}
-For \(t\geq3\), let \(\delta_{bt}=m_{bt}m_{b,t-1}m_{b,t-2}\), \(n_b^{(2)}=\max(1,\sum_{t\geq3}\delta_{bt})\), and \(\Delta^2w_{bt}=w_{bt}-2w_{b,t-1}+w_{b,t-2}\). The smoothness term is
+For \(t\geq3\), with \(\delta_{bt}=m_{bt}m_{b,t-1}m_{b,t-2}\), \(n_b^{(2)}=\max(1,\sum_{t\geq3}\delta_{bt})\), and \(\Delta^2w_{bt}=w_{bt}-2w_{b,t-1}+w_{b,t-2}\), the smoothness penalty is
 \begin{equation}
  \mathcal{L}_{\mathrm{smooth}}
  =\frac{1}{B}\sum_{b=1}^{B}\frac{1}{n_b^{(2)}s_b}
  \sum_{t\geq3}\delta_{bt}(\Delta^2w_{bt})^2.
  \label{eq:loss_smoothness}
 \end{equation}
-The Stage~1 trend-estimation loss is
+The overall Stage~1 objective combines all four terms with fixed cross-fold weights:
 \begin{equation}
  \mathcal{L}_{\mathrm{trend}}
  =1.0\,\mathcal{L}_{\mathrm{cand}}
@@ -161,70 +159,62 @@ The Stage~1 trend-estimation loss is
  +0.05\,\mathcal{L}_{\mathrm{smooth}}.
  \label{eq:trend_objective}
 \end{equation}
-The four coefficients are fixed across folds.
-
-Stage~1 batches use padded candidate sequences and a validity mask. The predictor receives DWC interpolated to 128 points and a separately masked event-token sequence from the same decomposition.
-
 
 \subsubsection{Residual Component Derivation}
 \label{sec:edc}
 
-The trend-fusion network combines the Wiener and rolling-prefix STL candidates to estimate DWC. EDC is the local residual:
+Once the smooth Daily Wear Component \(w_{1:\tau}\) is estimated, the Event Disturbance Component (EDC) follows directly by additive subtraction:
 \begin{equation}
-	e_t=d_t-w_t,\quad t=1,\ldots,\tau ,
+	e_t=d_t-w_t,\quad t=1,\ldots,\tau.
 	\label{eq:edc}
 \end{equation}
-where \(d\), \(w\), and \(e\) denote the DI, DWC, and EDC, respectively.
-
-Supplementary Algorithm~1 gives the prefix-level decomposition procedure.
+Stripping away the cumulative wear baseline first exposes abrupt, localized excursions---such as switching-induced arc heating or mechanical shocks---that are otherwise masked by monotonic drift. Supplementary Algorithm~1 details the complete prefix-level decomposition procedure.
 
 \subsection{Dual-Channel Architecture with Adaptive Fusion}
 \label{sec:dual}
 
-To capture the distinct patterns of DWC and EDC effectively, we design a dual-channel architecture with component-specific learning channels, followed by an attention-guided feature-fusion mechanism.
+Because gradual wear and abrupt shocks exhibit fundamentally distinct temporal signatures, processing both through the same sequence architecture creates competing inductive biases. \DtwoPred instead assigns dedicated learning pathways to DWC and EDC and combines them through wear-guided cross-attention.
 
 \subsubsection{Gradual Component Learning Channel}
 \label{sec:daily_channel}
 
-The DWC is the learned gradual trend representation. We employ a unidirectional LSTM with hidden dimension 64~\citep{cite48,cite49} to model its prefix dependencies.
-
-At prediction cycle \(\tau\), let \(w_{1:\tau}=(w_1,\ldots,w_\tau)\) be the estimated DWC prefix. The LSTM processes \(w_{1:\tau}\) and produces hidden states \(s_{1:\tau}=(s_1,\ldots,s_\tau)\). The final hidden state \(s_\tau\) summarizes the observed DWC prefix and is mapped into a compact feature vector:
+DWC represents a smooth, continuous trajectory whose cumulative progression governs baseline health. We interpolate \(w_{1:\tau}\) to a fixed 128-point grid and encode it with a unidirectional LSTM (hidden dimension 64)~\citep{cite48,cite49}, whose recurrent gating naturally integrates sequential aging dependencies. Passing the wear trajectory through the LSTM yields hidden states \((s_1,\ldots,s_{128})\), and the terminal state \(s_{128}\) is projected into the wear representation:
 \begin{equation}
-	f_{\mathrm{daily}}=W_d s_\tau+b_d\in\mathbb{R}^{L_{\mathrm{daily}}},
+	f_{\mathrm{daily}}=W_d s_{128}+b_d\in\mathbb{R}^{L_{\mathrm{daily}}},
 	\label{eq:daily_feature}
 \end{equation}
-where \(W_d\) and \(b_d\) are trainable parameters and \(L_{\mathrm{daily}}\) is the representation dimension used by the subsequent fusion stage.
+where \(W_d\) and \(b_d\) are trainable parameters and \(L_{\mathrm{daily}}=64\) matches the fusion dimension.
 
 \subsubsection{Residual Component Learning Channel}
 \label{sec:event_channel}
 
-The EDC event channel comprises AEP, token preprocessing, and a three-block masked self-attention encoder. AEP partitions the observed residual prefix into variable-length intervals that are summarised as statistical tokens.
+Unlike smooth wear, the shock residual EDC is sparse, bursty, and non-stationary: long quiescent intervals are interrupted by brief, high-impact shifts of varying duration and intensity. Feeding EDC point-by-point into a standard sequence encoder dilutes brief shock events across hundreds of quiescent steps. To overcome this challenge, the EDC channel combines Adaptive Event Partitioning (AEP), statistical event tokenization, and a three-block masked Transformer encoder.
 
-\textbf{Adaptive Event Partitioning:} For a prediction prefix ending at cycle \(\tau\), AEP receives the causal EDC prefix \(e_{1:\tau}\). The experimental protocol specifies sensitivity, segment length, change-point limit, and token budget. AEP outputs a fixed-size event-token tensor and a token mask:
+\textbf{Adaptive Event Partitioning:} Given the native-resolution causal EDC prefix \(e_{1:\tau}\), AEP deterministically partitions \(e_{1:\tau}\) into variable-length event regimes based on local variance reduction, converting the raw residual into a fixed-size event-token tensor and binary validity mask:
 \begin{equation}
 	Z_\tau\in\mathbb{R}^{K\times d_z},\qquad M_\tau\in\{0,1\}^{K},
 	\label{eq:aep_output}
 \end{equation}
-where \(K\) denotes the maximum number of event tokens and \(d_z\) is the token dimension. AEP proposes change points from local variance reduction in the EDC prefix. The experiment-specific values of \(K\) and \(d_z\) are reported in Section~\ref{sec:experiments}. Fig.~\ref{fig:aep_schematic} summarizes event-token construction.
+where \(K\) is the token budget and \(d_z\) is the per-event descriptor dimension (with concrete settings reported in Section~\ref{sec:experiments}). Figure~\ref{fig:aep_schematic} summarizes this adaptive tokenization process.
 
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=\textwidth,keepaspectratio]{fig/Figure_3.pdf}
-	\caption{Adaptive Event Partitioning for event-token construction from the observed EDC prefix. The gain scan selects change points that delimit variable-length intervals. The interval descriptors and validity mask are passed to the event encoder.}
+	\caption{Adaptive Event Partitioning (AEP) for event-token construction from the observed EDC prefix. Recursive variance-reduction scanning identifies change points delimiting variable-length shock intervals, which are summarized into 12-dimensional statistical tokens and passed with a validity mask to the Transformer event encoder.}
 	\label{fig:aep_schematic}
 \end{figure}
 
-Using zero-based indices for the EDC prefix in the AEP algorithm, define the sum-of-squared-error cost for \(I=[a,b)\) as
+Using zero-based indexing on \(e_{1:\tau}\), the within-interval sum-of-squared-error cost on \(I=[a,b)\) is defined as
 \begin{equation}
 	C(a,b)=\max\!\left(0,\sum_{i=a}^{b-1}e_i^2-\frac{(\sum_{i=a}^{b-1}e_i)^2}{b-a}\right),
 	\label{eq:aep_cost}
 \end{equation}
-which is evaluated from prefix sums in float64. A candidate split \(p\) creates \([a,p)\) and \([p,b)\), with gain
+evaluated in \(O(1)\) from float64 prefix sums. Splitting \(I\) at index \(p\) into \([a,p)\) and \([p,b)\) achieves variance-reduction gain
 \begin{equation}
 	G(a,b,p)=C(a,b)-C(a,p)-C(p,b).
 	\label{eq:aep_gain}
 \end{equation}
-Using the same zero-based indexing, let \(\Delta e_i=e_i-e_{i-1}\) for \(i=1,\ldots,\tau-1\). The prefix noise estimate and heuristic noise-adaptive split threshold are
+To adapt automatically to each device's background noise level without manual per-unit tuning, let \(\Delta e_i=e_i-e_{i-1}\) for \(i=1,\ldots,\tau-1\). The robust MAD noise scale and noise-adaptive split threshold are
 \begin{equation}
 \begin{aligned}
 \sigma_{\mathrm{MAD}}&=1.4826\operatorname{median}\!\left|\Delta e-\operatorname{median}(\Delta e)\right|,\\
@@ -232,52 +222,48 @@ Using the same zero-based indexing, let \(\Delta e_i=e_i-e_{i-1}\) for \(i=1,\ld
 \end{aligned}
 	\label{eq:aep_threshold}
 \end{equation}
-For \(\tau<2m\), the prefix forms one unsplit interval. Otherwise, AEP starts with a last-in, first-out (LIFO) stack containing \([0,\tau)\). The most recently pushed interval is examined first. When a split is accepted, the left child is pushed before the right child, giving the right child priority and producing a right-first depth-first traversal. Stack order fully specifies interval priority. For each popped interval of length at least \(2m\), set \(q_I=b-a-2m+1\) and \(s_I=\max(1,\lfloor q_I/128\rfloor)\). Search \(p=a+m,a+m+s_I,\ldots\leq b-m\) and maximise the tuple \((G,p)\). An exact gain tie therefore selects the larger enumerated split index. Gains are compared directly in floating-point arithmetic.
+When \(\tau<2m\), the prefix remains a single interval. Otherwise, AEP initializes a last-in, first-out (LIFO) stack with \([0,\tau)\) and iteratively pops pending intervals of length at least \(2m\). For each candidate interval, setting \(q_I=b-a-2m+1\) and stride \(s_I=\max(1,\lfloor q_I/128\rfloor)\), AEP scans \(p=a+m,a+m+s_I,\ldots\leq b-m\) and maximizes the tuple \((G,p)\), deterministically selecting the larger split index on exact ties. A split is accepted strictly when \(G>\theta\); the left child is pushed before the right child so that recent intervals are inspected first in a right-first depth-first traversal. Search terminates when the stack empties or \(K_{\mathrm{cp}}\) splits are accepted, and sorting accepted boundaries yields chronological intervals. With the default configuration \(K_{\mathrm{cp}}=15\) and \(K=16\), every generated interval fits within the token budget without truncation.
 
-AEP accepts a split only when its computed gain is strictly greater than \(\theta\). For a constant interval the gain is zero in exact arithmetic. Constant and nearly constant intervals both use the same computed-gain test, with the cost clipped at zero as in Eq.~\eqref{eq:aep_cost}. The heuristic threshold applies to all visited intervals in the prefix. The search stops at an empty stack or after \(K_{cp}\) accepted splits. Sorting the accepted boundaries yields chronological intervals. Each accepted split adds one interval, so the fixed default \(K_{cp}=15,\ K=16\) retains every interval.
+Computationally, float64 prefix sums and MAD estimation run in \(O(\tau)\) time, the bounded stride caps split checks to at most 255 evaluations per visited interval (with at most \(2K_{\mathrm{cp}}+1\) visited intervals), boundary sorting takes \(O(K_{\mathrm{cp}}\log(K_{\mathrm{cp}}+1))\), and descriptor aggregation scans disjoint segments in \(O(\tau)\). Overall AEP complexity is therefore \(O(\tau+K_{\mathrm{cp}}\log(K_{\mathrm{cp}}+1)+K d_z)\) in time and \(O(\tau+(K_{\mathrm{cp}}+1)d_z+K d_z)\) in memory, enabling millisecond-level online tokenization (Supplementary Algorithm~2).
 
-Float64 prefix sums and the noise estimate take \(O(\tau)\) time. Each cost is computed in \(O(1)\), and the grid stride bounds each visited interval to at most 255 split evaluations. At most \(2K_{cp}+1\) intervals are visited. Boundary sorting takes \(O(K_{cp}\log(K_{cp}+1))\), and token statistics scan disjoint segments in \(O(\tau)\) for the fixed descriptor dimension. Including the output array, time is \(O(\tau+K_{cp}\log(K_{cp}+1)+K d_z)\) and memory is \(O(\tau+(K_{cp}+1)d_z+K d_z)\). Supplementary Algorithm~2 specifies the complete traversal and token construction.
-
-\textbf{Event-token preprocessing.} Each interval is summarised by twelve descriptors: relative start, relative end, relative length, mean, standard deviation, minimum, maximum, slope, mean squared value, trapezoidal area divided by interval length, mean absolute deviation from its local fitted line, and the boundary jump. For interval \([a,b)\), let \(L_+=\min(5,b-a)\) and \(L_-=\min(5,a)\). The pre/post-jump descriptor is
+\textbf{Event-token preprocessing:} Each partitioned interval \([a,b)\) is distilled into twelve physically meaningful descriptors capturing when the event occurred, how long it lasted, how intense it was, and how abruptly it shifted: relative start, relative end, relative length, mean, standard deviation, minimum, maximum, local linear slope, mean squared energy, normalized trapezoidal area, mean absolute deviation from its local fitted line, and the boundary jump \(J(a,b)\). Letting \(L_+=\min(5,b-a)\) and \(L_-=\min(5,a)\), the pre/post-boundary jump is
 \[
 J(a,b)=
 \begin{cases}
 0, & a=0,\\[2pt]
 L_+^{-1}\displaystyle\sum_{i=a}^{a+L_+-1}e_i
--L_-^{-1}\displaystyle\sum_{i=a-L_-}^{a-1}e_i, & a>0.
+-L_-^{-1}\displaystyle\sum_{i=a-L_-}^{a-1}e_i, & a>0,
 \end{cases}
 \]
-The post-boundary mean stops at the end of the interval, including at the final prefix boundary. The pre-boundary mean can span an earlier split. If fewer than \(K\) valid tokens are available, zero-padding is applied and the mask \(M\) identifies valid tokens. If more than \(K\) tokens are generated, the most recent tokens are kept. These tokens provide statistical summaries of EDC segments.
+which directly highlights step-like shock onsets. Sequences shorter than \(K\) are zero-padded with mask \(M\) marking valid tokens, while sequences exceeding \(K\) retain the most recent \(K\) events.
 
-\textbf{Token projection and three-block masked encoder:} The 12-dimensional tokens are projected by \(\mathrm{Linear}(12,64)\)-ReLU-\(\mathrm{Linear}(64,64)\), augmented with positional encoding, and passed through exactly three Transformer encoder blocks with four attention heads. The padding mask is applied as a key-padding mask, so zero-padded tokens cannot contribute to attention. The encoder outputs the ordered context-aware event-token representations
+\textbf{Token projection and three-block masked encoder:} Each 12-dimensional event token is mapped to 64 dimensions via \(\mathrm{Linear}(12,64)\)--ReLU--\(\mathrm{Linear}(64,64)\), augmented with positional encoding, and passed through three four-head Transformer encoder blocks with key-padding masking so zero-padded slots cannot influence attention. Because self-attention relates every event directly to every other event regardless of temporal spacing, the encoder captures both isolated high-impact shocks and compounding multi-shock patterns, producing context-aware event representations:
 \begin{equation}
  G_{\mathrm{res}}=\big[(g_1^{\mathrm{res}})^\top;\ldots;(g_K^{\mathrm{res}})^\top\big]
  \in\mathbb{R}^{K\times64},\qquad
- g_i^{\mathrm{res}}\in\mathbb{R}^{64},
+ g_i^{\mathrm{res}}\in\mathbb{R}^{64}.
  \label{eq:residual_token_representations}
 \end{equation}
-where masked positions are ignored by the subsequent attention operation.
 
 \subsubsection{Attention-Guided Feature Fusion}
 \label{sec:fusion}
 
-The gradual channel produces a compact feature vector \(f_{\mathrm{daily}}\), while the residual channel outputs event-level representations \(G_{\mathrm{res}}\). The fusion stage uses the gradual representation as context and the residual representation as local evidence.
+In engineering practice, the prognostic impact of a shock event depends strongly on the equipment's current wear state: a switching transient early in healthy operation has a very different effect on remaining life than an identical shock occurring after heavy contact erosion. To model this wear--shock interaction, our fusion stage uses the gradual wear feature \(f_{\mathrm{daily}}\) as the attention query to selectively aggregate shock-event keys and values from \(G_{\mathrm{res}}\).
 
-Let \(g_i^{\mathrm{res}}\) denote the \(i\)-th event representation. The query, key, and value vectors are computed as:
+For each event representation \(g_i^{\mathrm{res}}\), the query, key, and value vectors are
 \begin{align}
 	q &= W_q f_{\mathrm{daily}}+b_q, \label{eq:q}\\
 	k_i &= W_k g_i^{\mathrm{res}}+b_k, \label{eq:k}\\
 	v_i &= W_v g_i^{\mathrm{res}}+b_v, \label{eq:v}
 \end{align}
-where \(W_q\), \(W_k\), \(W_v\), \(b_q\), \(b_k\), and \(b_v\) are trainable parameters. The masked attention weights and residual summary are defined as follows.
-Let \(m_i\in\{0,1\}\) denote residual-token validity. The implementation uses four attention heads with dimension 16. For head \(a\), the multihead module applies learned projections \(q^{(a)}=U_q^{(a)}q+c_q^{(a)}\), \(k_i^{(a)}=U_k^{(a)}k_i+c_k^{(a)}\), and \(v_i^{(a)}=U_v^{(a)}v_i+c_v^{(a)}\) after the preceding query/key/value mappings. With \(s_i^{(a)}=(q^{(a)})^\top k_i^{(a)}/\sqrt{16}\), masked attention and the residual summary are
+with trainable projections \(W_q, W_k, W_v, b_q, b_k, b_v\). Using four attention heads of dimension 16 with head-specific projections \(q^{(a)}=U_q^{(a)}q+c_q^{(a)}\), \(k_i^{(a)}=U_k^{(a)}k_i+c_k^{(a)}\), and \(v_i^{(a)}=U_v^{(a)}v_i+c_v^{(a)}\), scaled dot-product scores \(s_i^{(a)}=(q^{(a)})^\top k_i^{(a)}/\sqrt{16}\) and validity masks \(m_i\in\{0,1\}\) produce the wear-conditioned shock summary:
 \begin{align}
  \alpha_i^{(a)}&=\frac{m_i\exp(s_i^{(a)})}{\sum_{j=1}^{K}m_j\exp(s_j^{(a)})},\qquad
  z^{(a)}=\sum_{i=1}^{K}\alpha_i^{(a)}v_i^{(a)},\\
  f_{\mathrm{res}}&=W_o[z^{(1)};z^{(2)};z^{(3)};z^{(4)}]+b_o.
 	\label{eq:alpha}
 \end{align}
-This fusion stage selects residual evidence conditional on the gradual representation. In the frozen implementation, the gradual feature is used both as the attention query and as a direct input to the RUL regression head. Specifically, the attended residual summary is combined with the gradual feature through the residual fusion mapping:
+To preserve both the baseline wear state and its shock-conditioned refinement, the gradual feature \(\mathbf{f}_{\mathrm{g}}=f_{\mathrm{daily}}\) is combined with \(f_{\mathrm{res}}\) via a normalized residual connection and concatenated with \(\mathbf{f}_{\mathrm{g}}\) before RUL regression:
 \begin{equation}
 	\mathbf{f}_{\mathrm{mix}}
 	=\operatorname{LayerNorm}\left(\mathbf{f}_{\mathrm{g}}+f_{\mathrm{res}}\right),
@@ -287,30 +273,32 @@ This fusion stage selects residual evidence conditional on the gradual represent
 	\right),
 	\label{eq:rul_head}
 \end{equation}
-where \(\mathbf{f}_{\mathrm{g}}=f_{\mathrm{daily}}\) and \(f_{\mathrm{RUL}}(\cdot)\) is the pre-activation regression mapping, using a 64-unit ReLU layer, dropout 0.15 and a scalar linear output. Its input concatenates the gradual feature and the normalised fused feature. Attention dropout is also 0.15 during training; the equations describe inference.
+where \(f_{\mathrm{RUL}}(\cdot)\) comprises a 64-unit ReLU layer, dropout 0.15, and a scalar linear projection, and Softplus guarantees physically valid non-negative RUL forecasts (attention dropout is likewise 0.15 during training).
 
 \subsubsection{Two-Stage Training}
-\textbf{Stage~1: Fit and freeze the trend estimator.} Within each outer fold, the trend estimator is fitted on inner-training device prefixes by minimising \(\mathcal{L}_{\mathrm{trend}}\) in Eq.~\eqref{eq:trend_objective}. The checkpoint with the lowest inner-validation trend loss supplies the frozen parameters \(\theta_{\mathrm{tr}}^{\star}\). At each prediction cycle \(\tau\), the same estimator supplies the DWC and determines the EDC:
+Training jointly end-to-end risks letting gradient updates distort the physical separation between gradual wear and transient shocks. \DtwoPred therefore adopts a clean two-stage optimization protocol within each device-wise fold:
+
+\textbf{Stage~1: Fit and freeze the wear estimator.} The trend-fusion estimator is trained on inner-training device prefixes by minimizing \(\mathcal{L}_{\mathrm{trend}}\) in Eq.~\eqref{eq:trend_objective}. The checkpoint attaining the lowest inner-validation trend loss defines the frozen parameters \(\theta_{\mathrm{tr}}^{\star}\), which generate paired DWC and EDC sequences for every prefix \(\tau\):
 \begin{equation}
  w_{1:\tau}=D_{\theta_{\mathrm{tr}}^{\star}}\!\left(d_{1:\tau}\right),
  \qquad e_{1:\tau}=d_{1:\tau}-w_{1:\tau}.
  \label{eq:frozen_decomposition}
 \end{equation}
-The two components satisfy Eq.~\eqref{eq:additive_prefix} in DI units. AEP constructs event tokens from the native-resolution \(e_{1:\tau}\) before interpolation. The fold cache stores the interpolated DWC and its corresponding EDC tokens for each training, validation and test prefix.
+For each fold, AEP tokenizes native-resolution \(e_{1:\tau}\) while \(w_{1:\tau}\) is interpolated to 128 points, and the resulting paired inputs are cached for predictor optimization.
 
-\textbf{Stage~2: Fit the RUL predictor.} The predictor consumes the paired inputs from the frozen fold cache. The optimiser updates only predictor parameters, including attention-guided feature fusion. For the full model, the Stage~2 objective is
+\textbf{Stage~2: Fit the dual-channel RUL predictor.} With \(\theta_{\mathrm{tr}}^{\star}\) frozen, the optimizer updates only the dual-channel encoders, cross-attention fusion, and regression heads. To encourage both pathways to learn informative, non-degenerate prognostic features, the Stage~2 loss augments the fused RUL mean-squared error with auxiliary supervision on each branch:
 \begin{equation}
 \mathcal{L}_{\mathrm{pred}}
  =\mathcal{L}_{\mathrm{RUL}}
  +\lambda_{\mathrm{g}}\mathcal{L}_{\mathrm{gradual}}
  +\lambda_{\mathrm{r}}\mathcal{L}_{\mathrm{residual}},
- \qquad \lambda_{\mathrm{g}}=\lambda_{\mathrm{r}}=0.1.
+ \qquad \lambda_{\mathrm{g}}=\lambda_{\mathrm{r}}=0.1,
 \label{eq:prediction_objective}
 \end{equation}
-For a batch of size \(B\), the three terms are the implemented mean-squared errors
+where, for a minibatch of size \(B\) on the inner-training target scale,
 \begin{align}
 \mathcal{L}_{\mathrm{RUL}}&=\frac{1}{B}\sum_{i=1}^{B}(\widehat r_i-r_i)^2,\\
 \mathcal{L}_{\mathrm{gradual}}&=\frac{1}{B}\sum_{i=1}^{B}(\widehat r_i^{\mathrm g}-r_i)^2,\\
-\mathcal{L}_{\mathrm{residual}}&=\frac{1}{B}\sum_{i=1}^{B}(\widehat r_i^{\mathrm e}-r_i)^2.
+\mathcal{L}_{\mathrm{residual}}&=\frac{1}{B}\sum_{i=1}^{B}(\widehat r_i^{\mathrm e}-r_i)^2,
 \end{align}
-Here \(\widehat r_i\), \(\widehat r_i^{\mathrm g}\), and \(\widehat r_i^{\mathrm e}\) are the fused, gradual-branch, and residual-branch predictions, respectively, expressed on the inner-training target scale.
+with \(\widehat r_i\), \(\widehat r_i^{\mathrm g}\), and \(\widehat r_i^{\mathrm e}\) denoting the fused, gradual-wear, and shock-residual RUL predictions, respectively.

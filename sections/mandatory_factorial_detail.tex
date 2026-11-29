@@ -1,21 +1,21 @@
 \clearpage
 \section{Joint Sensitivity of Residual Partitioning and Token Budget}
 \label{sec:joint_arp_detail}
-The ACAll and ACCom grids cross \(K_{cp}\in\{8,15,24\}\) and \(K\in\{8,12,16,24,32\}\), with \(\gamma=2.5\), minimum interval length 8, and 12 token descriptors. Each fold uses its original partitions and frozen Stage~1 estimator. The three Stage~2 seeds per cell inform device-equal validation RMSE. Exact ties prefer smaller \(K_{cp}\), then smaller \(K\).
+The ACAll and ACCom grids cross \(K_{\mathrm{cp}}\in\{8,15,24\}\) and \(K\in\{8,12,16,24,32\}\), with \(\gamma=2.5\), minimum interval length 8, and 12 token descriptors. Each fold uses its original partitions and frozen Stage~1 estimator. The three Stage~2 seeds per cell inform device-equal validation RMSE. Exact ties prefer smaller \(K_{\mathrm{cp}}\), then smaller \(K\).
 
 Table~\ref{tab:aep_factorial_validation_grids} gives fold-specific validation RMSE. Table~\ref{tab:mandatory_factorial_cells} lists the fold means and candidate-interval and truncation diagnostics. A candidate interval is a segment before applying \(K\). Truncation counts development prefixes with more than \(K\) candidates. The archived ACAll protocol dated 15 November 2026 records the grid, criterion and selected-only test-release policy. ACCom uses its own three device folds, validation scores and held-out predictions.
 
-Larger \(K_{cp}\) permits additional splits. At \(K=32\), every candidate fits because a prefix contains at most \(K_{cp}+1\leq25\) intervals. The validation RMSE interaction residuals range from \(-9.06\) to \(7.80\) cycles on ACAll. On ACCom the validation interaction residuals span \(-10.56\) to \(13.29\) cycles. These are deviations from the additive row and column means.
+Larger \(K_{\mathrm{cp}}\) permits additional splits. At \(K=32\), every candidate fits because a prefix contains at most \(K_{\mathrm{cp}}+1\leq25\) intervals. The validation RMSE interaction residuals range from \(-9.06\) to \(7.80\) cycles on ACAll. On ACCom the validation interaction residuals span \(-10.56\) to \(13.29\) cycles. These are deviations from the additive row and column means.
 
 \begin{longtable}{lrrrrrrr}
 \caption{Factorial validation errors and representation diagnostics, averaged across outer folds. Errors are in cycles. Intervals counts the mean number of pre-cap intervals per development prefix. Truncated is the mean fold percentage of development prefixes with more than \(K\) intervals.}
 \label{tab:mandatory_factorial_cells}\\
 \toprule
-Task & \(K_{cp}\) & \(K\) & RMSE & MAE & P90AE & Intervals & Truncated (\%) \\
+Task & \(K_{\mathrm{cp}}\) & \(K\) & RMSE & MAE & P90AE & Intervals & Truncated (\%) \\
 \midrule
 \endfirsthead
 \toprule
-Task & \(K_{cp}\) & \(K\) & RMSE & MAE & P90AE & Intervals & Truncated (\%) \\
+Task & \(K_{\mathrm{cp}}\) & \(K\) & RMSE & MAE & P90AE & Intervals & Truncated (\%) \\
 \midrule
 \endhead
 ACAll & 8 & 8 & 272.50 & 229.08 & 428.26 & 8.53 & 89.4 \\

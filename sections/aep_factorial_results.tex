@@ -1,22 +1,23 @@
 \begin{table}[!htbp]
 \centering
-\caption{Joint AEP sensitivity in ACAll and ACCom. Each fold evaluates the pair selected by its own inner-validation device RMSE. Errors are in cycles.}
+\caption{Joint AEP \((K_{\mathrm{cp}}\times K)\) factorial sensitivity on ACAll (mixed fleet) and ACCom (complex operating conditions). Each fold evaluates the pair selected by inner-validation device RMSE (operation cycles); bracketed ranges on Overall rows give 2,000-replicate device-bootstrap 95\% confidence intervals.}
 \label{tab:aep_factorial_results}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrrr}
 \toprule
-Task & Fold & \(K_{cp}\) & \(K\) & Val. RMSE & Test devices & Test RMSE & Test MAE & Test P90AE \\
+Task & Fold & \(K_{\mathrm{cp}}\) & \(K\) & Val. RMSE & Test devices & Test RMSE [95\% CI] & Test MAE & Test P90AE \\
 \midrule
 ACAll & 0 & 15 & 12 & 268.44 & 11 & 275.31 & 237.21 & 420.14 \\
 ACAll & 1 & 15 & 8 & 237.75 & 11 & 275.86 & 226.91 & 442.50 \\
 ACAll & 2 & 8 & 12 & 260.41 & 11 & 339.20 & 285.49 & 526.24 \\
-ACAll & Overall & -- & -- & -- & 33 & 296.79 & 249.87 & 462.96 \\
+ACAll & Overall & -- & -- & -- & 33 & 296.79 [261.06, 332.42] & 249.87 & 462.96 \\
+\midrule
 ACCom & 0 & 24 & 24 & 193.43 & 5 & 240.24 & 207.62 & 345.29 \\
 ACCom & 1 & 24 & 16 & 183.98 & 5 & 220.01 & 181.29 & 331.92 \\
 ACCom & 2 & 24 & 24 & 212.60 & 6 & 272.10 & 235.19 & 402.38 \\
-ACCom & Overall & -- & -- & -- & 16 & 245.86 & 209.73 & 362.52 \\
+ACCom & Overall & -- & -- & -- & 16 & 245.86 [212.23, 281.95] & 209.73 & 362.52 \\
 \bottomrule
 \end{tabular}}
 \end{table}

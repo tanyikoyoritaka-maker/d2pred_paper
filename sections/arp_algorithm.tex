@@ -3,14 +3,14 @@
 \label{alg:arp_residual_token}
 \small
 \begin{algorithmic}[1]
-\Require Nonempty EDC prefix of length \(\tau\), sensitivity \(\gamma\), minimum segment length \(m\), split limit \(K_{cp}\), token budget \(K\)
+\Require Nonempty EDC prefix of length \(\tau\), sensitivity \(\gamma\), minimum segment length \(m\), split limit \(K_{\mathrm{cp}}\), token budget \(K\)
 \Ensure Token matrix \(Z\), mask \(M\), accepted split set \(\mathcal P\)
 \If{\(\tau<2m\)} \State Tokenise \([0,\tau)\) and return the padded token, mask and empty split set. \EndIf
 \State Compute float64 prefix sums and squared sums; let \(n=\tau\).
 \State Compute \(\sigma=1.4826\,\operatorname{median}|\Delta e-\operatorname{median}(\Delta e)|\).
 \State Set heuristic threshold \(\theta=\gamma\max(\sigma^2,10^{-8})\log(\max(n,3))\).
 \State Initialise LIFO stack \(\mathcal A\gets[(0,n)]\), accepted set \(\mathcal P\gets\emptyset\).
-\While{\(\mathcal A\neq\emptyset\) and \(|\mathcal P|<K_{cp}\)}
+\While{\(\mathcal A\neq\emptyset\) and \(|\mathcal P|<K_{\mathrm{cp}}\)}
   \State Pop the last half-open interval \([a,b)\).
   \If{\(b-a<2m\)} \State \textbf{continue} \EndIf
   \State \(q_I=b-a-2m+1\), \(s_I=\max(1,\lfloor q_I/128\rfloor)\).
