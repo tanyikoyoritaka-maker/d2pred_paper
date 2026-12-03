@@ -7,10 +7,9 @@
     "track_b_lifetime_specific": "track_b_stratum_fits_20261126"
   },
   "anonymous_repository": {
-    "url": null,
-    "status": "Locally corrected r17 release prepared for the selected GitHub review repository; anonymous reviewer-link URL pending.",
-    "anonymous_access": "NOT VERIFIED",
-    "identified_title_page_included": false
+    "url": "https://github.com/tanyikoyoritaka-maker/d2pred_paper",
+    "status": "Public GitHub source repository updated for r18. The URL identifies its owner, so it is not an anonymous reviewer link.",
+    "anonymous_access": "NOT ANONYMOUS"
   },
   "figure_provenance": {
     "fig/Figure_1.pdf": {
@@ -81,10 +80,10 @@
     "evidence_file": "table_1_literature_evidence.md",
     "table_page": 4
   },
-  "frozen_release": "D2Pred-EAAI-local-polished-2026-11-29-source-r17",
-  "previous_frozen_release": "D2Pred-EAAI-local-corrected-2026-11-28-source-r16",
-  "source_snapshot": "D2Pred-EAAI-local-polished-2026-11-29",
-  "previous_frozen_package_sha256": "a3212b53c7789b2577912e2a2f0ac945d77baaad827d5887115ba08b8b9bd810",
+  "frozen_release": "D2Pred-EAAI-local-polished-2026-12-03-source-r18",
+  "previous_frozen_release": "D2Pred-EAAI-local-polished-2026-11-29-source-r17",
+  "source_snapshot": "D2Pred-EAAI-local-polished-2026-12-03",
+  "previous_frozen_package_sha256": "15afe9d6d23441b412cee2cc48d742cc40b1e1696d319e8952ed68daf76cca81",
   "acall_strata": {
     "audit": "acall_stratification_audit.md",
     "source_and_results": "device_rmse_audit/acall_strata_result_manifest.json",
@@ -124,7 +123,7 @@
     "bibtex": "0.99d",
     "bundle": "default_bundle_v33 plus licensed font_support/",
     "build_epoch": 1795132800,
-    "source_scope": "Locally polished anonymous manuscript and supplement sources dated 29 November 2026.",
+    "source_scope": "Locally polished manuscript and supplement sources dated 3 December 2026; identified title page supplied separately.",
     "font_resources": {
       "BAKOMA-LICENSE.txt": "38bc44083061022dd535abf9b54d8665ecac80da6f99d07c6c6abfacb57adb25",
       "FONT_RESOURCES.txt": "3f4e18004fc24ec672c0edf8483fcb5256ea43f9762747e4c06b74b861c2be83",
@@ -138,7 +137,7 @@
     "documents": {
       "main": {
         "pages": 43,
-        "sha256": "395788262a8023d628c4d8f0daa4d0d7fa9d3247f071097871323c189a269627",
+        "sha256": "042f72a7b6f163fc9d5d171b5a18afcaf13da642fc5f7880d1e1b1e4f45bcdcb",
         "figures": [
           {
             "file": "fig/Figure_1.pdf",
@@ -162,15 +161,13 @@
           }
         ],
         "overfull_warnings": [
-          "Overfull \\hbox (2.61107pt too wide) has occurred while \\output is active",
-          "Overfull \\hbox (66.31808pt too wide) in paragraph at lines 6--12",
-          "Overfull \\hbox (85.88818pt too wide) in paragraph at lines 6--12"
+          "Overfull \\hbox (2.61107pt too wide) has occurred while \\output is active"
         ],
         "algorithm_encoding_warning": true
       },
-      "supplementary_sensitivity": {
+      "supplementary_materials": {
         "pages": 42,
-        "sha256": "8c580717cc79fe5f069ac1077ebf3cf4ff599e2711167200f1ba6066798cce91",
+        "sha256": "589f964783db9a2dddabbeb47909059eba842dad4e7883a609c28d69b408207b",
         "figures": [
           {
             "file": "fig/decomposition_frozen_comparison.pdf",
@@ -191,8 +188,8 @@
   "files": [
     {
       "path": "README.txt",
-      "sha256": "c9e26f85f1b2ec93321f3c7d8f0f9be242cc68c6d5e49ad540bd5b57cd9e9688",
-      "bytes": 4851
+      "sha256": "951ad4fda7dc715903b877d3efc92dca3540a4b5c7d137414018220ff085ee18",
+      "bytes": 4853
     },
     {
       "path": "acall_posthoc_summary.csv",
@@ -211,8 +208,8 @@
     },
     {
       "path": "build_supplementary.sh",
-      "sha256": "85afb79c6b77ae3420da5a9024d2547da4094112c00ec41be08ac991f5e674bb",
-      "bytes": 138
+      "sha256": "4b5af66c53bed89b0359d2ec0677db7257e055cb8bc14d9d83d1fcea0153d57d",
+      "bytes": 136
     },
     {
       "path": "calibration_audit/historical_radius_comparison.csv",
@@ -616,13 +613,13 @@
     },
     {
       "path": "main.pdf",
-      "sha256": "395788262a8023d628c4d8f0daa4d0d7fa9d3247f071097871323c189a269627",
-      "bytes": 3955102
+      "sha256": "042f72a7b6f163fc9d5d171b5a18afcaf13da642fc5f7880d1e1b1e4f45bcdcb",
+      "bytes": 3955433
     },
     {
       "path": "main.tex",
-      "sha256": "ab71f0cc20c80ea4936bbd8cea74c1ba109b58ae35164b5363f3585305d9e30c",
-      "bytes": 5005
+      "sha256": "6b007ba07431089dfc341ad81870fa2cf94eb002c1bc75a990e2457e75912aa9",
+      "bytes": 5062
     },
     {
       "path": "ref.bib",
@@ -641,7 +638,7 @@
     },
     {
       "path": "sections/ac_rmse_lifetime_supplement.tex",
-      "sha256": "ffbc05c9668877a8936aea6f534402dff2bbff224bb88639976fa14fbadb3f9e",
+      "sha256": "b2625c5f606fe9c2847b6495e8a4ab580e4ff845f760ce5033d68451386af970",
       "bytes": 1407
     },
     {
@@ -651,7 +648,7 @@
     },
     {
       "path": "sections/acall_error_tolerance_supplement.tex",
-      "sha256": "07a70530689bee4dc0c8e74340f8f052d88d63048254be920d2efe022e068d19",
+      "sha256": "4e020664d00bfe45c44476863d85ee9ccea1e5210ee85c26daad6832ebd133f0",
       "bytes": 2227
     },
     {
@@ -681,8 +678,8 @@
     },
     {
       "path": "sections/conclusion.tex",
-      "sha256": "093af1ca1351dd665ca8095b26ab608dedc72be772717b5303a910121650e2f4",
-      "bytes": 2383
+      "sha256": "77fddee4664ac3805219bd071c6a408b12df0802af0cf824798a3dd9fd89037a",
+      "bytes": 2525
     },
     {
       "path": "sections/diagnostic_supplement.tex",
@@ -691,8 +688,8 @@
     },
     {
       "path": "sections/experiment.tex",
-      "sha256": "31be110544ce07929cb9c4bed0d10dd658c07447bcc144d9ade6d7832c54b5e0",
-      "bytes": 27666
+      "sha256": "d1806ce1a2b718211f04bd6ea8848552adb674c4aeb08435c3ae96ed3c1d04f1",
+      "bytes": 27981
     },
     {
       "path": "sections/factorial_fold_metrics_supplement.tex",
@@ -701,63 +698,63 @@
     },
     {
       "path": "sections/full_experimental_record.tex",
-      "sha256": "bdbc32a872ebc012fe4fc17fb120ff4bd73e146b8a6f8179ea840cddec284c00",
-      "bytes": 39188
+      "sha256": "44f62d1faf06a9f9d42cf055ac348a96480e38f3661b9a6c1e61f3872efcca9f",
+      "bytes": 39190
     },
     {
       "path": "sections/industrial_ablation_rows.tex",
-      "sha256": "693abfd670e4e74cc5495a66c9480c5ad94be10d29ec8c7f94bd450308a7363b",
+      "sha256": "e204e3659c0f745560a0aa218015009fc66005bf1dc10979d48836d2410e39a2",
       "bytes": 1076
     },
     {
       "path": "sections/industrial_baseline_rows.tex",
-      "sha256": "74a6506c9c34decccdc17174a25f042d1a49812cba2dc2c5d5bbdb67efcf03c0",
+      "sha256": "dcbdfc3da999abae37d072457736cb95e38f548d8c5a95146ada077b198f2939",
       "bytes": 1805
     },
     {
       "path": "sections/industrial_diagnostic.tex",
-      "sha256": "a9c3f490418d452ed76ea171595940b22425d50ba6d763480bbcd46c10e21bfa",
-      "bytes": 1029
+      "sha256": "0064e3ab53f42a99e7f9d54bc0eca1cf8f4681cbb7bf2d27e55550a921343787",
+      "bytes": 1080
     },
     {
       "path": "sections/industrial_diagnostic_rows.tex",
-      "sha256": "4da717282c22974cb7d5b1a7ee768042c282e1cf704e07c9fd39d062ea74b9fe",
-      "bytes": 1094
+      "sha256": "1fe42e8f225b9968187b9b8a7edcc5337e4482fcd3582b2c1aea149bf6ce8d7a",
+      "bytes": 1150
     },
     {
       "path": "sections/industrial_discussion.tex",
-      "sha256": "93845e4f859cd8b376d6babe0e1e3fe0ccf31492e1dcb04605b78c6433eaaeca",
-      "bytes": 3896
+      "sha256": "7bb1734b7c30b26f14810f678e692ff245aef157cd99e2fb8ff09e6f15e365f2",
+      "bytes": 3972
     },
     {
       "path": "sections/industrial_full_stage_rows.tex",
-      "sha256": "e90d41279fc23b24ebed04f97656d250ae6253f5ebf79c1f627aa87904cc51ad",
+      "sha256": "6e7d41d538199ad3d0b544bd3908e04a7c19872f9b95d3dd89a79d36079d1a0c",
       "bytes": 746
     },
     {
       "path": "sections/industrial_interval_rows.tex",
-      "sha256": "e477234b6828f88415b76bba322e4643c593368a33abd7637fe0b1b9c850deed",
+      "sha256": "6d7cfdb3d97a918ddbc66405661f9a1cb3c2b758564dc2ceb64b0816549ee6d7",
       "bytes": 195
     },
     {
       "path": "sections/industrial_paired_ablation_rows.tex",
-      "sha256": "6e7bf350f0ea1370f7eb24bb106d686879d27769cb70c6e95cc265889db86068",
+      "sha256": "f72e18354f41ce3da471fb837eeb26f91e9476a65d1bc1d9369d80b8f83370cd",
       "bytes": 1528
     },
     {
       "path": "sections/industrial_paired_rows.tex",
-      "sha256": "2ce94e50c3190c904f820def1f30fd91dd9328121679cc929469627be8970974",
+      "sha256": "65aa2f6824ff066fe126b31109461ef2acc0ea0db03c09fbe059f2a879c6342d",
       "bytes": 733
     },
     {
       "path": "sections/industrial_paired_table.tex",
-      "sha256": "9482dac2d72d6fbe2b1753cbe803b3d2c43abd69df2e4db986f7d81ee23990d3",
-      "bytes": 576
+      "sha256": "5c18d243c3f460177ccca6641be93334adaa180955f57aad1fd4e35dbd748577",
+      "bytes": 664
     },
     {
       "path": "sections/industrial_point_stage_rows.tex",
-      "sha256": "e7d3a6b5f2c967b0203d1f51e9db48ebdf262b2dc72352828f3a487fefcd419e",
-      "bytes": 466
+      "sha256": "de0f0a013d80239069560ba6edebe761c772729924e1b9b3d0439713ac721f0a",
+      "bytes": 508
     },
     {
       "path": "sections/industrial_principal_device_rows.tex",
@@ -766,7 +763,7 @@
     },
     {
       "path": "sections/industrial_radius_rows.tex",
-      "sha256": "cd14bbefdb58b69ab40d663ffc3c50b29a1c2038e2e314be2af7cb95950c2557",
+      "sha256": "e7c21808c459d85b2f355ab5c00ceb20aa6a7ab4238f7cc2a56ffb20dcf828cd",
       "bytes": 143
     },
     {
@@ -776,17 +773,17 @@
     },
     {
       "path": "sections/industrial_sensitivity_range_rows.tex",
-      "sha256": "257abb2c9a3930b13a0336ff259213f78cb65a7bcf540bb0984e787bd3284ba0",
+      "sha256": "ac8e3f2f7a2eb895e66bc30592f3dde808fcf5926e1ba1ac0bbeebde7f46993a",
       "bytes": 1920
     },
     {
       "path": "sections/industrial_sensitivity_rows.tex",
-      "sha256": "d1302718e56f55f649fac5d22fd932ed29203f5fdf4aecbe3b7b467306a11cb4",
+      "sha256": "c7f52817c67826d8676f0d8d3fe66ab8b89decfe797ae15ae6046e9940d02c5d",
       "bytes": 3949
     },
     {
       "path": "sections/industrial_stage_pair_rows.tex",
-      "sha256": "924d39f4cc71b3d7873c7b1d5b41e7bd10ce855ad1252cc3c5277ab242e967e7",
+      "sha256": "6f823b293b77b0d9fb43f9fd2d14ea4c201e37e8ad535ad2ca835f0744f10e60",
       "bytes": 495
     },
     {
@@ -796,7 +793,7 @@
     },
     {
       "path": "sections/industrial_wilcoxon_rows.tex",
-      "sha256": "458e8989d2eedb2fd6e13f1afac7806116e791f2c2728df217304eff458630c5",
+      "sha256": "e70716bb0a7d2b1c24b87da8fe99e6379a8cc491121f316357347ee8f6c02317",
       "bytes": 1760
     },
     {
@@ -806,32 +803,32 @@
     },
     {
       "path": "sections/interval_reliability.tex",
-      "sha256": "0aa6a44a21bc93fa0909a9516ff62e0b2b914a6ea07f431e992559fb9574f6a7",
+      "sha256": "87d7f1398b6542b7c975738a09e5d25d6c95a18244516a3df25d45afcb7aa28f",
       "bytes": 3738
     },
     {
       "path": "sections/introduction.tex",
-      "sha256": "19285c6b554505eb6bcec8611dcddcd12129e443ee41310c9cd9fb41b2fda28a",
+      "sha256": "fb3efb658c7ebb4df9e3737d6f69af196ee6376f8fdf26a5822a4fa3fc3c7f5a",
       "bytes": 10233
     },
     {
       "path": "sections/main_ablation_results.tex",
-      "sha256": "2391e0d734ec5781cd50df8f30bacd54be121839c25403e3fb308596b4a2126b",
-      "bytes": 929
+      "sha256": "43003732e528d822a467d0142eb6f2f7fd78faa7c6ac31c252a827d609f38d8e",
+      "bytes": 943
     },
     {
       "path": "sections/main_benchmark_results.tex",
-      "sha256": "ba8560e3aed1dede046dd0f9d1f08a97e00052a6b66b2059e18ae65b0d6b1529",
+      "sha256": "30c6f6dbb2f1993aa2b8f468a13565e80ff5e5b684e68903034ee99315bf1dd2",
       "bytes": 3026
     },
     {
       "path": "sections/main_one_factor_results.tex",
-      "sha256": "a90097d4211da275bce5c563a3d265354f83a3abf8fd0268a557bbd03093ddf2",
-      "bytes": 967
+      "sha256": "c30f557c7413990b26db93d37608efc0a9c4bfbf11b609d7932ccfc0ab3cfd0d",
+      "bytes": 981
     },
     {
       "path": "sections/main_uncertainty.tex",
-      "sha256": "b7c0828a3f4d9ef17a39cce5b5b66bcd3444fe365d4df520e1a4c4b33e471796",
+      "sha256": "cdc02b4aea588d5829936dd19020bc7db8c9c5e1c08647b2b368ca7bcd1ffaa6",
       "bytes": 1871
     },
     {
@@ -866,7 +863,7 @@
     },
     {
       "path": "sections/strict_v1_main_table.tex",
-      "sha256": "b800ae161069841d912a580e79aecd812b95396bbecab66defcf0de7076bc9d9",
+      "sha256": "3de0bcd90c383376eff1f7fa0c24b73773e50554756f471f33654dd188852cf6",
       "bytes": 967
     },
     {
@@ -945,13 +942,13 @@
       "bytes": 10267
     },
     {
-      "path": "supplementary_sensitivity.pdf",
-      "sha256": "8c580717cc79fe5f069ac1077ebf3cf4ff599e2711167200f1ba6066798cce91",
-      "bytes": 349924
+      "path": "supplementary_materials.pdf",
+      "sha256": "589f964783db9a2dddabbeb47909059eba842dad4e7883a609c28d69b408207b",
+      "bytes": 348461
     },
     {
-      "path": "supplementary_sensitivity.tex",
-      "sha256": "f78cc45c53b89b3e508d08894e867fb475391634c0ed263a038fdbb4c235d333",
+      "path": "supplementary_materials.tex",
+      "sha256": "14f1156f3fd5f7437fc26c02e7e9dc9532b875e9e4636ab498c9db2a263286eb",
       "bytes": 4034
     },
     {
@@ -1787,6 +1784,14 @@
       ],
       "github_source_used": false,
       "tex_content_modified_during_compilation": false
+    },
+    "current_release_changes": {
+      "scope": "Apply the final local polish, reflow Tables 2 and 6 without changing their text or data, rename the supplementary entry points, and rebuild the manuscript and supplement.",
+      "date": "2026-12-03",
+      "formatting_sections": [
+        "sections/industrial_diagnostic.tex",
+        "sections/industrial_paired_table.tex"
+      ]
     }
   },
   "track_b": {
@@ -1838,9 +1843,9 @@
       "sections/full_experimental_record.tex"
     ]
   },
-  "package_scope": "Anonymous manuscript, supplementary material, figures, and companion experiment records. Excludes identified title-page files.",
-  "editorial_files_excluded": [
-    "title_page.tex",
-    "title_page.pdf"
-  ]
+  "expert_response": {
+    "file": "Supplied separately as reply.txt",
+    "scope": "Summary of locally polished r18 revisions."
+  },
+  "identified_title_page": "Supplied separately for editorial use and omitted from this public repository."
 }

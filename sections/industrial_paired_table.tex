@@ -1,12 +1,12 @@
 \begin{table}[!htbp]
 \centering
-\caption{Paired device-level RMSE comparison of \DtwoPred{} against the strongest Track~A baseline across simple (ACSim), mixed-fleet (ACAll), and complex (ACCom) operating regimes (operation cycles). Positive differences favor \DtwoPred{}; bracketed intervals denote 2,000-replicate device-bootstrap 95\% confidence intervals.}
+\caption{Paired device-level RMSE comparison of \DtwoPred{} against the strongest Track~A baseline across the mixed-condition fleet (ACAll), simple (ACSim), and complex (ACCom) operating regimes (operation cycles). Positive differences favor \DtwoPred{}; bracketed intervals denote 2,000-replicate device-bootstrap 95\% confidence intervals.}
 \label{tab:principal_paired_rmse}
-\footnotesize\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrr@{}}
+\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X*{3}{>{\centering\arraybackslash}X}@{}}
 \toprule
- & ACSim & ACAll & ACCom \\
+ & ACAll & ACSim & ACCom \\
 \midrule
 \input{sections/industrial_paired_rows}
-\end{tabular}
+\end{tabularx}
 \end{table}

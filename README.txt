@@ -2,8 +2,8 @@ D2Pred Final Source Package
 Engineering Applications of Artificial Intelligence (EAAI)
 
 Frozen release
-D2Pred-EAAI-local-polished-2026-11-29-source-r17
-The local r17 manuscript uses the further polished source files dated 29 November 2026. The earlier GitHub r15 snapshot is archived separately and is not the source of this local build.
+D2Pred-EAAI-local-polished-2026-12-03-source-r18
+The r18 manuscript uses the latest locally polished source files and was compiled on 3 December 2026. The previous r17 release is preserved separately.
 
 Industrial experimental release strict_two_stage_v1
 Public benchmark release public_release_v2_20261112
@@ -27,7 +27,7 @@ Build from the extracted package root with fresh output directories
     export SOURCE_DATE_EPOCH=1795132800
     mkdir -p build-output/main build-output/supplement
     tectonic -X compile -Z search-path=font_support --keep-logs --keep-intermediates --outdir build-output/main main.tex
-    tectonic -X compile -Z search-path=font_support --keep-logs --keep-intermediates --outdir build-output/supplement supplementary_sensitivity.tex
+    tectonic -X compile -Z search-path=font_support --keep-logs --keep-intermediates --outdir build-output/supplement supplementary_materials.tex
 
 For each bibliography-bearing document, Tectonic runs XeTeX, BibTeX,
 and XeTeX again until citations and references resolve, then calls
@@ -37,7 +37,7 @@ the manuscript and supplement from their respective entry points.
 Directory structure
   main.tex, main.pdf                  Anonymous EAAI manuscript
   font_support/                      Licensed Latin Modern and Computer Modern font files
-  supplementary_sensitivity.tex/pdf  Supplementary material
+  supplementary_materials.tex/pdf  Supplementary material
   ref.bib, elsarticle.cls, *.bst       Bibliography, class, and style
   sections/                          Included LaTeX sections
   table_1_literature_evidence.md       Sources and evidence for Table 1
@@ -74,7 +74,7 @@ begin with authorised scalar DI. See track_b/README.md for the new fits,
 upstream author-code commit and result replay instructions.
 
 Current local version status
-This package contains the corrected local r17 TeX sources and freshly compiled PDFs.
-The anonymous public repository is synchronized from this local source. The
-identified editorial title page remains for editor use and is omitted from the
-anonymous Git repository.
+This package contains the corrected local r18 TeX sources and freshly compiled PDFs.
+The public source repository is https://github.com/tanyikoyoritaka-maker/d2pred_paper.
+The title page and reviewer reply are supplied separately. The GitHub URL identifies
+its owner and is not an anonymous reviewer link.

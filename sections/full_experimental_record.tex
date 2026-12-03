@@ -29,14 +29,14 @@ Token dimension \(d_z\) & \texttt{token\_dim} & 12 & Fixed throughout the sensit
 \subsection{Datasets and Experimental Protocol}
 \label{sec:datasets}
 
-The industrial experiments use separate fits for ACSim, ACAll and ACCom. The three public bearing benchmarks fit preprocessing, decomposition and prediction separately within each dataset.
+The industrial experiments use separate fits for ACAll, ACSim and ACCom. The three public bearing benchmarks fit preprocessing, decomposition and prediction separately within each dataset.
 
 \subsubsection{AC Cohort and Task Definitions}
 \label{sec:ac_protocol}
 
 The AC cohort consists of 38 low-voltage contactors observed under loaded accelerated switching tests. The established eligibility rule excludes five devices (1, 3, 11, 35 and 38) identified as a different equipment type, leaving 33 anonymised trajectories for ACAll. A make-and-break operation is one cycle. The final observed cycle defines the zero-RUL endpoint.
 
-The dataset spans two operating regimes: ACSim comprises 17 contactors tested under simple, relatively steady switching conditions (observed lifetimes below 1,000 cycles), whereas ACCom comprises 16 contactors tested under complex dynamic operating conditions (observed lifetimes of at least 1,000 cycles). ACAll pools all 33 eligible devices into one mixed-condition fleet evaluation per fold and seed.
+ACAll pools all 33 eligible devices into one mixed-condition fleet evaluation per fold and seed, spanning two underlying operating regimes: ACSim comprises 17 contactors tested under simple, relatively steady switching conditions (observed lifetimes below 1,000 cycles), whereas ACCom comprises 16 contactors tested under complex dynamic operating conditions (observed lifetimes of at least 1,000 cycles).
 
 \begin{table}[!htbp]
 \centering
@@ -52,7 +52,7 @@ Equipment & Low-voltage AC contactors \\
 Lifetime type & Electrical life under loaded accelerated switching tests \\
 Operation unit & One make-and-break operation cycle \\
 Reported source & 38 initial AC-contactor devices; devices 1, 3, 11, 35, and 38 were identified as a different AC-contactor type with clearly different lifetime and device characteristics and were prespecified for exclusion; 33 eligible trajectories \\
-Evaluations & ACSim (simple operating conditions, 17 devices), ACAll (mixed fleet, 33 devices), and ACCom (complex operating conditions, 16 devices) \\
+Evaluations & ACAll (mixed fleet, 33 devices), ACSim (simple operating conditions, 17 devices), and ACCom (complex operating conditions, 16 devices) \\
 Operating regimes and lifetimes & ACSim represents simple operating conditions (observed lifetimes below 1,000 cycles); ACCom represents complex operating conditions (observed lifetimes at or above 1,000 cycles) \\
 Set relation & \(\mathrm{ACAll}=\mathrm{ACSim}\cup\mathrm{ACCom}\), drawn from one industrial cohort \\
 Model fitting & Separate fits for the three evaluations \\
@@ -76,9 +76,9 @@ The offline evaluation samples prefixes from cycle 30 at a stride of 20 cycles, 
 Item & Setting \\
 \midrule
 AC sample base & 38 initial AC-contactor devices; devices 1, 3, 11, 35, and 38 were identified as a different AC-contactor type with clearly different lifetime and device characteristics and were prespecified for exclusion; 33 eligible trajectories \\
-Group composition & 17 ACSim (338 test prefixes), 33 ACAll (658) and 16 ACCom (320) \\
-ACSim splits & Train/validation/test device counts of 9/2/6, 8/3/6 and 10/2/5 \\
+Group composition & 33 ACAll (658 test prefixes), 17 ACSim (338) and 16 ACCom (320) \\
 ACAll splits & Train/validation/test device counts of 17/5/11 in each fold \\
+ACSim splits & Train/validation/test device counts of 9/2/6, 8/3/6 and 10/2/5 \\
 ACCom splits & Train/validation/test device counts of 8/3/5, 9/2/5 and 7/3/6 \\
 Test coverage & Each device is held out once per task. Predictor seeds are 17, 42 and 73 \\
 Prefix generation & Prefix endpoints start at 30 cycles, advance every 20 cycles, append the final endpoint when needed, and are capped at 20 prefixes per device \\
@@ -276,7 +276,7 @@ Figure~\ref{fig:decomp_consistency} shows held-out prefixes for Units~21 and~25 
 \subsection{Ablation Experiments}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation_config} defines the eight registered variants. Table~\ref{tab:ablation_results} reports their independently fitted results on ACSim, ACAll and ACCom.
+Table~\ref{tab:ablation_config} defines the eight registered variants. Table~\ref{tab:ablation_results} reports their independently fitted results on ACAll, ACSim and ACCom.
 
 The Full \DtwoPred baseline and ablation variants use the same predefined folds, endpoints, metric calculations, and equal-device aggregation across seeds. RMSE, MAE, and P90AE are computed over prefixes for each device and seed, averaged across seeds within each device, and then averaged equally across devices. We define the paired difference as \(\Delta\mathrm{RMSE}=\mathrm{RMSE}_{\mathrm{ablation}}-\mathrm{RMSE}_{\mathrm{Full}}\). The w/o AEP, single-candidate trend, fixed trend-fusion and raw-DI variants each form one whole-prefix statistical token, as verified in the fold caches. The w/o AEP variant retains the full model's decomposition and cross-branch attention. It provides a comparison for decomposition and trend changes at the same one-token budget. On ACAll, RMSE is 281.31 cycles with the learned trend in w/o AEP and 348.97 with the fixed equal-weight trend.
 
@@ -317,7 +317,7 @@ trend-residual decomposition & \checkmark & \checkmark & \checkmark & \checkmark
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
 \toprule
-Variant & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACAll (33)} & \multicolumn{3}{c}{ACCom (16)} \\
+Variant & \multicolumn{3}{c}{ACAll (33)} & \multicolumn{3}{c}{ACSim (17)} & \multicolumn{3}{c}{ACCom (16)} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
  & RMSE & MAE & P90AE & RMSE & MAE & P90AE & RMSE & MAE & P90AE \\
 \midrule

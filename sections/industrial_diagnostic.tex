@@ -2,13 +2,13 @@
 \centering
 \caption{Device-level operating-regime statistics of the industrial AC contactor degradation indicator under simple (ACSim, 17 devices) and complex (ACCom, 16 devices) operating conditions. Values report medians with interquartile ranges [Q1, Q3].}
 \label{tab:industrial_trajectory_stats}
-\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llll@{}}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.8cm}Xrr@{}}
 \toprule
 Window & Statistic & ACSim & ACCom \\
 \midrule
 \input{sections/industrial_diagnostic_rows}
-\end{tabular}
+\end{tabularx}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
 \(r\) denotes the ordinary least-squares (OLS) linear-detrended DI residual and \(100|\beta_1|\) denotes the absolute linear drift rate (DI units per 100 cycles). Two-sided Mann--Whitney \(U\) tests confirm statistically significant regime separation on complete-life DI variance (\(p<0.05\)), detrended variance (\(p<0.05\)), excursion-to-noise ratio (\(p<0.001\), non-overlapping IQRs), and post-early variance amplification (\(p<0.05\)).
